@@ -189,6 +189,24 @@ html { background: var(--ff-fondo); }
 .ff-btn .ff-icono { flex: none; }
 .ff-enlace { font-weight: 700; }
 
+.ff-toast {
+    animation: ff-aparecer .3s ease-out both;
+    background: #23252b;
+    border: 1px solid var(--ff-borde);
+    border-radius: 12px;
+    bottom: max(16px, env(safe-area-inset-bottom));
+    box-shadow: 0 12px 30px rgba(0, 0, 0, .5);
+    color: var(--ff-texto);
+    font-size: 13px;
+    left: 16px;
+    line-height: 1.45;
+    margin: 0 auto;
+    max-width: 400px;
+    padding: 10px 14px;
+    position: fixed;
+    right: 16px;
+    z-index: 10;
+}
 .ff-pie { color: #6b7280; font-size: 11px; letter-spacing: .3px; line-height: 1.5; margin: 0; }
 .ff-pie strong { color: #9ca3af; font-weight: 600; }
 .ff-cuerpo .ff-pie a { color: #9ca3af; }

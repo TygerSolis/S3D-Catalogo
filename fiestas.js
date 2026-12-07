@@ -88,6 +88,28 @@
         });
     }
 
+    // ---------- Agéndanos ----------
+    // En iPhone, s3d.vcf abre la ficha del contacto («Crear contacto nuevo»). En Android, Chrome descargaría el archivo:
+    // se intenta abrir la pantalla «Nuevo contacto» de la app de contactos con los datos ya puestos (intent de Android);
+    // si el celular no lo permite, el navegador usa browser_fallback_url y baja s3d.vcf, con un aviso de cómo terminar.
+    const esAndroid = /Android/i.test(navigator.userAgent);
+    const avisoContacto = document.getElementById('ff-aviso-contacto');
+    let temporizador = null;
+    document.querySelectorAll('a[data-ff-contacto]').forEach(enlace => {
+        if (!esAndroid || !enlace.dataset.telefono) return;
+        const v = encodeURIComponent;
+        const respaldo = new URL(enlace.getAttribute('href'), location.href).href;
+        const datos = [['name', enlace.dataset.nombre], ['phone', enlace.dataset.telefono], ['email', enlace.dataset.correo], ['company', 'S3D']]
+            .filter(([, valor]) => valor).map(([clave, valor]) => `S.${clave}=${v(valor)}`);
+        enlace.href = `intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;${datos.join(';')};i.phone_type=2;S.browser_fallback_url=${v(respaldo)};end`;
+        enlace.addEventListener('click', () => {
+            if (!avisoContacto) return;
+            avisoContacto.hidden = false;
+            clearTimeout(temporizador);
+            temporizador = setTimeout(() => { avisoContacto.hidden = true; }, 8000);
+        });
+    });
+
     // ---------- Analítica de botones ----------
     document.addEventListener('click', evento => {
         const boton = evento.target.closest('[data-ff-boton]');

@@ -1141,7 +1141,10 @@ ICONOS_FIESTAS = {
     "cerrar": '<path d="M6 6l12 12M18 6 6 18"/>',
     "bolsa": '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
 }
-UTM_FIESTAS = "utm_source=nfc&utm_campaign=felices-fiestas"   # visitas al catálogo que llegan desde el saludo NFC
+UTM_FIESTAS = "utm_source=nfc&utm_campaign=felices-fiestas"
+NOMBRE_CONTACTO, CORREO_CONTACTO = "S3D Impresión 3D", "ventas.s3d@gmail.com"
+# Enlaces «Agéndanos»: s3d.vcf + los datos con los que fiestas.js abre «Nuevo contacto» en Android.
+DATOS_CONTACTO = f'data-ff-contacto data-nombre="{NOMBRE_CONTACTO}" data-telefono="+{WHATSAPP}" data-correo="{CORREO_CONTACTO}"'   # visitas al catálogo que llegan desde el saludo NFC
 
 
 def productos_fiestas(todos: list[dict]) -> tuple[str, list[dict]]:
@@ -1260,7 +1263,7 @@ def pagina_felices_fiestas(todos: list[dict]) -> str:
         activa = i == 0
         pestanas.append(f'<button type="button" role="tab" id="ff-tab-{uso}" aria-controls="ff-uso-{uso}" '
                         f'aria-selected="{"true" if activa else "false"}" tabindex="{0 if activa else -1}" data-uso="{uso}">{esc(chip)}</button>')
-        extra = ('\n                    <p><a class="ff-enlace" href="s3d.vcf" data-ff-contacto>Pruébelo: agende el número de S3D con un toque</a></p>'
+        extra = (f'\n                    <p><a class="ff-enlace" href="s3d.vcf" {DATOS_CONTACTO}>Pruébelo: agende el número de S3D con un toque</a></p>'
                  if uso == "contacto" else "")
         paneles.append(f"""                <div class="ff-uso" role="tabpanel" id="ff-uso-{uso}" aria-labelledby="ff-tab-{uso}"{"" if activa else " hidden"}>
                     <div class="ff-aviso" aria-hidden="true">
@@ -1335,7 +1338,7 @@ def pagina_felices_fiestas(todos: list[dict]) -> str:
     <link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../fonts.css?v=1">
-    <link rel="stylesheet" href="../fiestas.css?v=4">
+    <link rel="stylesheet" href="../fiestas.css?v=5">
 </head>
 <body class="ff-cuerpo">
     <div class="ff-nieve" aria-hidden="true">{nieve_fiestas()}</div>
@@ -1356,18 +1359,19 @@ def pagina_felices_fiestas(todos: list[dict]) -> str:
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-usos">{icono_fiestas("wifi")}<span>Usos del chip</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-saludo">{icono_fiestas("regalo")}<span>Su propio saludo</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-cambiar">{icono_fiestas("cambiar")}<span>Cambiar el chip</span></button>
-                <a class="ff-opcion" href="s3d.vcf" data-ff-contacto aria-label="Agéndanos: guardar el número de S3D en sus contactos">{icono_fiestas("agendar")}<span>Agéndanos</span></a>
+                <a class="ff-opcion" href="s3d.vcf" {DATOS_CONTACTO} aria-label="Agéndanos: guardar el número de S3D en sus contactos">{icono_fiestas("agendar")}<span>Agéndanos</span></a>
             </div>
             <a class="ff-btn" href="{wa_cotizar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cotizar">{icono_fiestas("chat")}Personalizar o cotizar para mi oficina</a>
             <footer class="ff-pie">Diseñado y fabricado por <strong>S3D · Soluciones 3D</strong> · <a href="../">Catálogo</a> · <a href="../privacidad/">Privacidad</a></footer>
         </article>
     </main>
+    <p class="ff-toast" id="ff-aviso-contacto" role="status" hidden>Si se descargó el archivo «s3d.vcf», ábralo y toque «Guardar» para agendarnos.</p>
 
 {hoja_productos}
 {hoja_usos}
 {hoja_saludo}
 {hoja_cambiar}
-    <script src="../fiestas.js?v=3" defer></script>
+    <script src="../fiestas.js?v=4" defer></script>
     <script src="../analytics.js?v=8" defer></script>
 </body>
 </html>
@@ -1377,8 +1381,8 @@ def pagina_felices_fiestas(todos: list[dict]) -> str:
 def vcard_s3d() -> str:
     """Contacto de S3D (felices-fiestas/s3d.vcf): número y web de config.json, logo incrustado; vCard 3.0 con CRLF."""
     foto = base64.b64encode((ROOT / "assets" / "logo-192.png").read_bytes()).decode("ascii")
-    lineas = ["BEGIN:VCARD", "VERSION:3.0", "N:;S3D Impresión 3D;;;", "FN:S3D Impresión 3D", "ORG:S3D",
-              "TITLE:Impresión 3D en Lima", f"TEL;TYPE=CELL,VOICE:+{WHATSAPP}", "EMAIL;TYPE=INTERNET,WORK:ventas.s3d@gmail.com",
+    lineas = ["BEGIN:VCARD", "VERSION:3.0", f"N:;{NOMBRE_CONTACTO};;;", f"FN:{NOMBRE_CONTACTO}", "ORG:S3D",
+              "TITLE:Impresión 3D en Lima", f"TEL;TYPE=CELL,VOICE:+{WHATSAPP}", f"EMAIL;TYPE=INTERNET,WORK:{CORREO_CONTACTO}",
               f"URL:{BASE_URL}", "NOTE:Regalos\\, llaveros\\, figuras y piezas con NFC impresas en 3D. Pedidos por WhatsApp.",
               f"PHOTO;ENCODING=b;TYPE=PNG:{foto}", "END:VCARD"]
     plegadas = []

@@ -101,6 +101,32 @@ module.exports = {
         assert.ok(p.url().endsWith('/?utm_source=nfc&utm_campaign=felices-fiestas'), p.url());
         await p.contexto.close();
     },
+    async 'Agéndanos: en Android abre «Nuevo contacto» con los datos (y s3d.vcf de respaldo); en iPhone, s3d.vcf'({ browser }) {
+        const { whatsapp } = leerJson('config.json');
+        const android = 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36';
+        const p = await abrir(browser, 'felices-fiestas/', { vp: { width: 390, height: 844 },
+            preparar: async pagina => pagina.addInitScript(ua => Object.defineProperty(navigator, 'userAgent', { get: () => ua }), android) });
+        const enlaces = await p.locator('a[data-ff-contacto]').evaluateAll(as => as.map(a => a.getAttribute('href')));
+        assert.equal(enlaces.length, 2);
+        const respaldo = new URL('s3d.vcf', p.url()).href;   // p.url() ya es …/felices-fiestas/
+        for (const href of enlaces) {
+            assert.ok(href.startsWith('intent:#Intent;action=android.intent.action.INSERT;type=vnd.android.cursor.dir/contact;'), href);
+            assert.ok(href.includes(`;S.phone=${encodeURIComponent('+' + whatsapp)};`), href);
+            assert.ok(href.includes(`;S.name=${encodeURIComponent('S3D Impresión 3D')};`), href);
+            assert.ok(href.endsWith(`;S.browser_fallback_url=${encodeURIComponent(respaldo)};end`), href);
+        }
+        // Al tocarlo aparece el aviso de cómo terminar (la navegación al intent se evita en la prueba).
+        await p.evaluate(() => document.addEventListener('click', e => e.preventDefault(), true));
+        await p.click('.ff-opcion[data-ff-contacto]');
+        assert.equal(await p.locator('#ff-aviso-contacto').isVisible(), true);
+        await p.waitForFunction(() => window.umami);
+        assert.ok(p.eventos.some(e => e.nombre === 'fiestas_contacto'));
+        await p.contexto.close();
+        // Fuera de Android (iPhone, computadora) sigue siendo s3d.vcf.
+        const q = await abrir(browser, 'felices-fiestas/');
+        assert.deepEqual(await q.locator('a[data-ff-contacto]').evaluateAll(as => as.map(a => a.getAttribute('href'))), ['s3d.vcf', 's3d.vcf']);
+        await q.contexto.close();
+    },
     'el contacto de S3D (s3d.vcf) es una vCard válida con los datos de config.json'() {
         const { whatsapp, urlBase } = leerJson('config.json');
         const vcf = leer('felices-fiestas/s3d.vcf');

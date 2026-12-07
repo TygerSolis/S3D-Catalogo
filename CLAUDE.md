@@ -164,8 +164,11 @@ La CI (`pruebas.yml`) falla si los archivos generados o `tailwind.css` no están
   luces y regalos (`arbol_fiestas`; arriba del saludo en pantallas altas), nieve con copos ❄, saludo, «Nuestros productos» (ventana
   con la colección de temporada, `productos_fiestas`; sin temporada, lo más nuevo; fichas y catálogo con
   `utm_source=nfc&utm_campaign=felices-fiestas`), cuatro opciones y el botón de WhatsApp; «Usos del chip» (pestañas `USOS_NFC`), «Su propio saludo» (vista previa y WhatsApp con el nombre) y «Cambiar el chip»
-  (NFC Tools, sin «Bloquear», o S3D sin costo) se abren en ventanas `<dialog>` (✕, Esc o tocar fuera); «Agéndanos» (pedido del dueño) baja
-  `felices-fiestas/s3d.vcf` (`vcard_s3d`, número y web de `config.json`, logo incrustado). Eventos `fiestas_ventana`,
+  (NFC Tools, sin «Bloquear», o S3D sin costo) se abren en ventanas `<dialog>` (✕, Esc o tocar fuera); «Agéndanos» (pedido del dueño) abre
+  `felices-fiestas/s3d.vcf` (`vcard_s3d`, número y web de `config.json`, logo incrustado; en iPhone muestra la ficha para «Crear
+  contacto»); en Android `fiestas.js` lo cambia por un intent `ACTION_INSERT` (pantalla «Nuevo contacto» con nombre, número y
+  correo de `data-*`) con `browser_fallback_url` = s3d.vcf y un aviso de cómo terminar (ninguna web puede guardar el contacto
+  sin que la persona confirme). Eventos `fiestas_ventana`,
   `fiestas_producto`, `fiestas_catalogo`, `fiestas_demo`, `fiestas_whatsapp`, `fiestas_contacto`; los clics a
   WhatsApp cuentan como zona `felices-fiestas`. Diseño base del dueño (oscuro con dorado). Pruebas en `tests/fiestas.cjs`.
 - **Formas de pago** (`scripts/chrome/pagos.html` y el pie en `footer.html`): Yape y Plin con su logo oficial en
