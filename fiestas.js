@@ -1,0 +1,78 @@
+/**
+ * Saludo navideño con NFC (/felices-fiestas/, D15).
+ *  - ?para=<nombre> personaliza el título («¡Felices Fiestas, equipo de X!»): cada chip puede llevar su propio enlace.
+ *    El nombre se limpia (letras, números, espacio y & . , ' ( ) · -; máx. 40) y se escribe con textContent.
+ *  - Ejemplos de uso en pestañas accesibles (clic, flechas, Inicio y Fin): qué pasaría al acercar el celular.
+ *  - «Su propio saludo»: vista previa con el nombre que escribe el visitante; el WhatsApp lleva ese nombre.
+ *  - Analítica: fiestas_demo { uso }, fiestas_whatsapp { boton }, fiestas_contacto (analytics.js; sin píxel aquí).
+ */
+(function () {
+    const MAX = 40;
+    const NO_PERMITIDOS = /[^\p{L}\p{N} &.,'’()·-]/gu;
+    const limpiar = texto => String(texto || '').replace(NO_PERMITIDOS, '').replace(/\s+/g, ' ').trim().slice(0, MAX).trim();
+    const track = (evento, datos) => { if (window.s3dTrack) window.s3dTrack(evento, datos); };
+
+    // ---------- Saludo con nombre desde la dirección ----------
+    const para = limpiar(new URLSearchParams(location.search).get('para'));
+    const caja = document.getElementById('ff-para');
+    const destino = document.getElementById('ff-para-nombre');
+    if (para && caja && destino) {
+        destino.textContent = para;
+        caja.hidden = false;
+        document.title = `¡Felices Fiestas, ${para}! | S3D`;
+    }
+
+    // ---------- Ejemplos de uso (pestañas) ----------
+    const pestanas = [...document.querySelectorAll('.ff-usos [role="tab"]')];
+    function elegir(pestana, enfocar) {
+        pestanas.forEach(otra => {
+            const activa = otra === pestana;
+            otra.setAttribute('aria-selected', String(activa));
+            otra.tabIndex = activa ? 0 : -1;
+            const panel = document.getElementById(otra.getAttribute('aria-controls'));
+            if (panel) panel.hidden = !activa;
+        });
+        if (enfocar) pestana.focus();
+    }
+    pestanas.forEach((pestana, i) => {
+        pestana.addEventListener('click', () => {
+            if (pestana.getAttribute('aria-selected') === 'true') return;
+            elegir(pestana);
+            track('fiestas_demo', { uso: pestana.dataset.uso });
+        });
+        pestana.addEventListener('keydown', evento => {
+            const paso = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[evento.key];
+            let siguiente = null;
+            if (paso) siguiente = pestanas[(i + paso + pestanas.length) % pestanas.length];
+            else if (evento.key === 'Home') siguiente = pestanas[0];
+            else if (evento.key === 'End') siguiente = pestanas[pestanas.length - 1];
+            if (!siguiente) return;
+            evento.preventDefault();
+            elegir(siguiente, true);
+        });
+    });
+
+    // ---------- Su propio saludo ----------
+    const nombre = document.getElementById('ff-nombre');
+    const muestra = document.getElementById('ff-muestra-nombre');
+    const pedir = document.getElementById('ff-pedir-personal');
+    if (nombre && muestra && pedir) {
+        const ejemplo = muestra.textContent;
+        const base = new URL(pedir.href);   // número y mensaje vienen del HTML (config.json)
+        const telefono = base.searchParams.get('phone');
+        const mensaje = base.searchParams.get('text') || '';
+        nombre.addEventListener('input', () => {
+            const valor = limpiar(nombre.value);
+            muestra.textContent = valor || ejemplo;
+            const texto = valor ? `${mensaje} Sería con el nombre: «${valor}».` : mensaje;
+            pedir.href = `${base.origin}${base.pathname}?phone=${encodeURIComponent(telefono)}&text=${encodeURIComponent(texto)}`;
+        });
+    }
+
+    // ---------- Analítica de botones ----------
+    document.addEventListener('click', evento => {
+        const boton = evento.target.closest('[data-ff-boton]');
+        if (boton) track('fiestas_whatsapp', { boton: boton.dataset.ffBoton });
+        if (evento.target.closest('[data-ff-contacto]')) track('fiestas_contacto');
+    });
+})();

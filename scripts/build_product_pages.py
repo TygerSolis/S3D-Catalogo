@@ -9,6 +9,7 @@ index.html. Añade el campo "slug" a productos.json si falta.
 Uso (desde cualquier carpeta):  python3 scripts/build_product_pages.py
 Hay que volver a ejecutarlo cada vez que cambie productos.json.
 """
+import base64
 import html
 import json
 import re
@@ -661,7 +662,7 @@ def pagina(p: dict, todos: list[dict]) -> str:
 
     <script src="../../chrome.js?v=2" defer></script>
     <script src="../../tienda.js?v=3" defer></script>
-    <script src="../../analytics.js?v=7" defer></script>
+    <script src="../../analytics.js?v=8" defer></script>
     <script src="../../producto.js?v=13" defer></script>
 </body>
 </html>
@@ -780,7 +781,7 @@ def pagina_estatica(titulo: str, descripcion: str, base: str, canonical: str | N
 
 {sangrar(chrome_pie(base))}
     <script src="{base}chrome.js?v=2" defer></script>
-{scripts}    <script src="{base}analytics.js?v=7" defer></script>
+{scripts}    <script src="{base}analytics.js?v=8" defer></script>
 </body>
 </html>
 """
@@ -1099,6 +1100,181 @@ def pagina_llavero(todos: list[dict]) -> str:
                            scripts='    <script src="../tienda.js?v=3" defer></script>\n    <script src="../llavero.js?v=1" defer></script>\n')
 
 
+# ---------- Saludo navideño con NFC (/felices-fiestas/, D15) ----------
+# Demo para clientes: la pieza impresa lleva un chip NFC con esta dirección. Fuera del sitemap y sin enlaces desde el
+# sitio (noindex); sin aviso de cookies ni píxel (<html data-sin-pixel>), con analítica sin cookies.
+USOS_NFC = [
+    ("wifi", "Wi-Fi de recepción", "wifi", "Red Wi-Fi", "Oficina-Invitados", "Conectar",
+     "Sus visitas se conectan a la red de invitados sin dictar la clave. En la mayoría de celulares Android se conecta "
+     "con un toque; en iPhone puede abrir una página con la clave lista para copiar.",
+     "recepción, sala de espera y sala de reuniones"),
+    ("whatsapp", "WhatsApp Business", "chat", "WhatsApp", "«Hola, quisiera hacer un pedido…»", "Enviar",
+     "Abre un chat con su equipo con el mensaje ya escrito: pedidos, citas o soporte sin buscar el número.",
+     "mostradores, empaques y vehículos de reparto"),
+    ("web", "Web / Catálogo", "web", "suempresa.com", "Catálogo · Promoción del mes", "Abrir",
+     "Lleva a su web, catálogo, carta digital o la promoción del mes. El destino se puede cambiar cuando quiera, "
+     "sin cambiar la pieza.",
+     "vitrinas, stands y ferias"),
+    ("contacto", "Tarjeta de contacto", "contacto", "Nuevo contacto", "Nombre Apellido · Gerente comercial", "Guardar",
+     "Guarda nombre, cargo, teléfono y correo en los contactos con un toque: una tarjeta de presentación que no se pierde.",
+     "reuniones, eventos y visitas comerciales"),
+    ("linkedin", "LinkedIn", "linkedin", "LinkedIn", "Perfil de la empresa", "Seguir",
+     "Abre el perfil de la empresa o de su vendedor para conectar al instante, sin deletrear nombres.",
+     "ferias, eventos y reuniones de negocio"),
+    ("resenas", "Reseñas de Google", "estrella", "★★★★★", "Cuéntenos cómo le fue", "Opinar",
+     "Lleva al cliente directo a dejar su reseña en Google: más opiniones, más confianza para nuevos clientes.",
+     "caja, mostrador y entrega de pedidos"),
+]
+
+ICONOS_FIESTAS = {
+    "nfc": '<path d="M6 8.5a5 5 0 0 1 0 7M9.5 6a9 9 0 0 1 0 12M13 3.5a13 13 0 0 1 0 17"/>',
+    "wifi": '<path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.8 16a5 5 0 0 1 6.4 0"/><circle cx="12" cy="19.2" r="1.1"/>',
+    "chat": '<path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5z"/>',
+    "web": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+    "contacto": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3"/>',
+    "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3"/>',
+    "estrella": '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
+    "guardar": '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+}
+
+
+def icono_fiestas(nombre: str, clase: str = "ff-icono") -> str:
+    return (f'<svg class="{clase}" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" '
+            f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONOS_FIESTAS[nombre]}</svg>')
+
+
+def nieve_fiestas(cantidad: int = 26) -> str:
+    """Copos con posición, tamaño y velocidad fijos (la página generada no cambia entre ejecuciones)."""
+    copos = []
+    for i in range(cantidad):
+        x = (i * 37 + 11) % 100
+        tamano = 2 + (i * 7) % 4
+        duracion = 9 + (i * 5) % 9
+        retraso = -((i * 13) % 17)
+        deriva = ((i * 11) % 41) - 20
+        opacidad = 0.25 + ((i * 3) % 6) / 10
+        copos.append(f'<i style="--x:{x}%;--s:{tamano}px;--t:{duracion}s;--d:{retraso}s;--v:{deriva}px;--o:{opacidad:.2f}"></i>')
+    return "".join(copos)
+
+
+def pagina_felices_fiestas() -> str:
+    """Saludo navideño con NFC: qué es, ejemplos de uso, saludo con nombre, cómo reprogramar la pieza y contacto."""
+    def wa(texto: str) -> str:
+        return esc(f"https://api.whatsapp.com/send?phone={WHATSAPP}&text={quote(texto, safe='')}")
+    wa_cotizar = wa("Hola S3D, acabo de escanear el obsequio NFC y me gustaría personalizarlo o cotizar piezas NFC para mi oficina.")
+    wa_personal = wa("Hola S3D, vi el saludo navideño con NFC y quiero uno personalizado para regalar.")
+    wa_cambiar = wa("Hola S3D, quiero cambiar lo que abre mi pieza NFC. Me gustaría que abra: ")
+    pestanas, paneles = [], []
+    for i, (uso, chip, icono, titulo, linea, accion, texto, ideal) in enumerate(USOS_NFC):
+        activa = i == 0
+        pestanas.append(f'<button type="button" role="tab" id="ff-tab-{uso}" aria-controls="ff-uso-{uso}" '
+                        f'aria-selected="{"true" if activa else "false"}" tabindex="{0 if activa else -1}" data-uso="{uso}">{esc(chip)}</button>')
+        extra = ('\n                    <p><a class="ff-enlace" href="s3d.vcf" data-ff-contacto>Pruébelo: guarde el contacto de S3D</a></p>'
+                 if uso == "contacto" else "")
+        paneles.append(f"""                <div class="ff-uso" role="tabpanel" id="ff-uso-{uso}" aria-labelledby="ff-tab-{uso}"{"" if activa else " hidden"}>
+                    <div class="ff-aviso" aria-hidden="true">
+                        <span class="ff-aviso-icono">{icono_fiestas(icono)}</span>
+                        <span class="ff-aviso-texto"><strong>{esc(titulo)}</strong><small>{esc(linea)}</small></span>
+                        <em>{esc(accion)}</em>
+                    </div>
+                    <p>{esc(texto)}</p>
+                    <p class="ff-ideal">Ideal para {esc(ideal)}.</p>{extra}
+                </div>""")
+    imagen = f"{BASE_URL}assets/logo-192.png"
+    return f"""<!DOCTYPE html>
+<html lang="es" data-sin-pixel>
+<head>
+    <meta charset="UTF-8">
+    {META_CSP}
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>¡Felices Fiestas! | S3D</title>
+    <meta name="description" content="Saludo navideño de S3D con tecnología NFC: acerque su celular a la pieza y descubra todo lo que puede hacer por su oficina.">
+    <meta name="robots" content="noindex">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="¡Felices Fiestas! | S3D">
+    <meta property="og:description" content="Un saludo navideño con tecnología NFC, diseñado e impreso en 3D por S3D.">
+    <meta property="og:image" content="{esc(imagen)}">
+    <meta name="theme-color" content="#0f1012">
+    <link rel="icon" href="../assets/logo-96.webp" type="image/webp">
+    <link rel="apple-touch-icon" href="../assets/logo-192.png">
+    <link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="../assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="../fonts.css?v=1">
+    <link rel="stylesheet" href="../fiestas.css?v=1">
+</head>
+<body class="ff-cuerpo">
+    <div class="ff-nieve" aria-hidden="true">{nieve_fiestas()}</div>
+    <main class="ff">
+        <article class="ff-tarjeta">
+            <img class="ff-logo" src="../assets/logo-192.png" width="64" height="64" alt="S3D">
+            <p class="ff-sello">✦ Experiencia NFC · S3D</p>
+            <h1>¡Felices Fiestas<span id="ff-para" hidden>, <span id="ff-para-nombre"></span></span>!</h1>
+            <p class="ff-intro">Gracias por su confianza y paciencia. Les deseamos un cierre de año lleno de éxitos y un excelente 2027 para todo su equipo.</p>
+            <p class="ff-tap">{icono_fiestas("nfc", "ff-ondas")}<span>Llegó aquí con solo acercar su celular a la pieza: eso es <strong>NFC</strong>.</span></p>
+
+            <div class="ff-divisor"></div>
+
+            <section class="ff-nfc" aria-labelledby="ff-nfc-titulo">
+                <h2 id="ff-nfc-titulo" class="ff-nfc-titulo">⚡ Esta pieza es interactiva y reutilizable</h2>
+                <p>El chip NFC integrado en este obsequio es <strong>100% modificable</strong>. Cuando termine la campaña navideña, pueden cambiar lo que abre, sin costo, para darle un uso funcional en su oficina. Toque un ejemplo:</p>
+                <div class="ff-usos" role="tablist" aria-label="Ejemplos de uso del chip NFC">
+                    {"".join(pestanas)}
+                </div>
+{chr(10).join(paneles)}
+            </section>
+
+            <div class="ff-acciones">
+                <a class="ff-btn" href="{wa_cotizar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cotizar">{icono_fiestas("chat")}Personalizar este NFC o cotizar para mi oficina</a>
+                <a class="ff-btn ff-btn-borde" href="s3d.vcf" data-ff-contacto>{icono_fiestas("guardar")}Guardar el contacto de S3D</a>
+            </div>
+
+            <section class="ff-bloque" aria-labelledby="ff-personal-titulo">
+                <h2 id="ff-personal-titulo">✦ Su propio saludo NFC</h2>
+                <p>Este mismo detalle puede llevar el nombre de su empresa para regalar a sus clientes, colaboradores o proveedores. Pruébelo:</p>
+                <label for="ff-nombre">Nombre para el saludo</label>
+                <input id="ff-nombre" type="text" maxlength="40" autocomplete="organization" placeholder="Ej.: equipo de Ferretería López">
+                <p class="ff-muestra" aria-live="polite">¡Felices Fiestas, <span id="ff-muestra-nombre">equipo de Ferretería López</span>!</p>
+                <a class="ff-btn ff-btn-borde" id="ff-pedir-personal" href="{wa_personal}" target="_blank" rel="noopener noreferrer" data-ff-boton="personalizado">Quiero mi saludo personalizado</a>
+            </section>
+
+            <details class="ff-bloque ff-cambiar">
+                <summary>¿Cómo cambio lo que abre esta pieza?</summary>
+                <ol>
+                    <li>Instale gratis la app <strong>NFC Tools</strong> (Android, o iPhone 7 en adelante). En Android, active el NFC en Ajustes.</li>
+                    <li>Abra «Escribir», toque «Agregar un registro» y elija qué debe abrir: enlace (URL), Wi-Fi, contacto, texto…</li>
+                    <li>Toque «Escribir» y acerque el celular a la pieza hasta que la app lo confirme.</li>
+                </ol>
+                <p class="ff-ojo">No use la opción «Bloquear»: es permanente y la pieza ya no se podría volver a cambiar.</p>
+                <p>¿Prefiere que lo hagamos nosotros? <a class="ff-enlace" href="{wa_cambiar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cambiar">Escríbanos por WhatsApp</a> y lo cambiamos sin costo.</p>
+            </details>
+
+            <footer class="ff-pie">
+                <p>Diseñado y fabricado por <strong>S3D · Soluciones 3D</strong> · Lima, Perú</p>
+                <p><a href="../">Ver el catálogo</a> · <a href="../privacidad/">Privacidad</a></p>
+            </footer>
+        </article>
+    </main>
+    <script src="../fiestas.js?v=1" defer></script>
+    <script src="../analytics.js?v=8" defer></script>
+</body>
+</html>
+"""
+
+
+def vcard_s3d() -> str:
+    """Contacto de S3D (felices-fiestas/s3d.vcf): número y web de config.json, logo incrustado; vCard 3.0 con CRLF."""
+    foto = base64.b64encode((ROOT / "assets" / "logo-192.png").read_bytes()).decode("ascii")
+    lineas = ["BEGIN:VCARD", "VERSION:3.0", "N:;S3D Impresión 3D;;;", "FN:S3D Impresión 3D", "ORG:S3D",
+              "TITLE:Impresión 3D en Lima", f"TEL;TYPE=CELL,VOICE:+{WHATSAPP}", "EMAIL;TYPE=INTERNET,WORK:ventas.s3d@gmail.com",
+              f"URL:{BASE_URL}", "NOTE:Regalos\\, llaveros\\, figuras y piezas con NFC impresas en 3D. Pedidos por WhatsApp.",
+              f"PHOTO;ENCODING=b;TYPE=PNG:{foto}", "END:VCARD"]
+    plegadas = []
+    for linea in lineas:   # líneas largas: trozos de 74 caracteres; la continuación empieza con un espacio
+        trozos = [linea[:74]] + [" " + linea[i:i + 73] for i in range(74, len(linea), 73)]
+        plegadas.extend(trozos)
+    return "\r\n".join(plegadas) + "\r\n"
+
+
 def pagina_404(todos: list[dict]) -> str:
     destacados = sorted([p for p in activos(todos) if p.get("badge") == "Top Ventas"], key=lambda p: p.get("heroOrden", 10**6))[:4]
     cats = "\n".join(f'            <a class="pg-chip" href="./?categoria={quote(c)}#catalogo">{esc(c)}</a>' for c in ORDEN_CATEGORIAS)
@@ -1184,6 +1360,9 @@ def main() -> None:
     if LLAVERO:
         (ROOT / "llavero").mkdir(exist_ok=True)
         (ROOT / "llavero" / "index.html").write_text(pagina_llavero(productos), encoding="utf-8")
+    (ROOT / "felices-fiestas").mkdir(exist_ok=True)
+    (ROOT / "felices-fiestas" / "index.html").write_text(pagina_felices_fiestas(), encoding="utf-8")
+    (ROOT / "felices-fiestas" / "s3d.vcf").write_bytes(vcard_s3d().encode("utf-8"))
     (ROOT / "404.html").write_text(pagina_404(productos), encoding="utf-8")
     if RESENAS:
         (ROOT / "resena").mkdir(exist_ok=True)

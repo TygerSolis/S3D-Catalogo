@@ -13,7 +13,7 @@ El dueño habla español: código, comentarios, commits y documentación van en 
 npm ci && npx playwright install chromium      # una vez
 npm test                                        # todas las pruebas (servidor propio + Chromium headless)
 node tests/run.cjs tienda                       # un solo módulo (integridad, catalogo, visor, fichas, tienda,
-                                                #   pedidos, buscador, analitica, navegacion, temporada, precios, redes, publicar, meta, llavero, seguridad)
+                                                #   pedidos, buscador, analitica, navegacion, temporada, precios, redes, publicar, meta, llavero, fiestas, seguridad)
 python3 scripts/validar_productos.py            # valida productos.json (ids, slugs, precios, imágenes…)
 python3 scripts/build_product_pages.py          # regenera páginas, sitemap, ItemList y datos de config.json
 npm run build:css                               # recompila tailwind.css (luego subir ?v= en index.html)
@@ -156,6 +156,14 @@ La CI (`pruebas.yml`) falla si los archivos generados o `tailwind.css` no están
   `assets/fonts/licencias/`, sacadas de `@fontsource` 5.3.0 sin añadir dependencias), `@font-face` en `<head>` de la página.
   Accesos: tarjeta al inicio de la categoría Llaveros (`catalogo.js`), `pp-disena` en la ficha del soporte
   (`?modelo=soporte`), `pg-destacado` en la guía de regalos y el pie. Pruebas en `tests/llavero.cjs`.
+- **Saludo navideño con NFC (07/12/2026, D15)** — `/felices-fiestas/` (`pagina_felices_fiestas`; guía `docs/guia-nfc.md`): demo
+  para clientes que reciben una pieza con chip NFC. Página aparte (sin cabecera ni pie del catálogo, `fiestas.css`/`fiestas.js`),
+  noindex, fuera del sitemap y sin enlaces desde el sitio; `<html data-sin-pixel>` hace que `analytics.js` no muestre el aviso de
+  cookies ni cargue el píxel (Umami sí cuenta visitas = escaneos). `?para=<nombre>` personaliza el título (limpio, máx. 40,
+  textContent). Ejemplos de uso en pestañas (`USOS_NFC`), «Su propio saludo» con vista previa y WhatsApp con el nombre, cómo
+  reprogramar con NFC Tools (sin «Bloquear») o pedir que S3D lo haga sin costo, y contacto `felices-fiestas/s3d.vcf` (`vcard_s3d`,
+  número y web de `config.json`, logo incrustado). Eventos `fiestas_demo`, `fiestas_whatsapp`, `fiestas_contacto`; los clics a
+  WhatsApp cuentan como zona `felices-fiestas`. Diseño base del dueño (oscuro con dorado). Pruebas en `tests/fiestas.cjs`.
 - **Formas de pago** (`scripts/chrome/pagos.html` y el pie en `footer.html`): Yape y Plin con su logo oficial en
   `assets/pagos/` (96 px WebP; Yape = ícono de su app en el App Store, publicado por el BCP; Plin = ícono de plin.pe),
   servidos desde el sitio por la CSP; Transferencia y Efectivo con íconos del sprite.
@@ -201,6 +209,7 @@ Decisiones del dueño (auditoría del 14/10/2026; documento «Auditoría full st
 | D12 | Conversión antes de los anuncios (24/11/2026) | Tras comparar con tiendas 3D de Lima: franja de confianza («Listo en 24–48 h»), barra fija en el celular, envíos «desde» (recojo gratis S/ 0, Lima S/ 10, periferia/Callao S/ 15, provincias por Shalom o la agencia del cliente S/ 12, montos referenciales), guía de regalos (<30, 30–60, 60–100, >100) + filtro de precio, dibujo de tamaño, relacionados + vistos, píxel de Meta con aviso de cookies (el dueño lo eligió frente a «solo clic a WhatsApp») y correo diario de pedidos sin cerrar. Fase 2: «Lo más pedido» desde el registro de pedidos, respuestas automáticas a comentarios, Google Shopping, textos de WhatsApp y enlace de reseñas de Google. Fase 3: personalizador de llaveros. Pendiente: «Clientes felices». Descartado: «Precio especial». |
 | D13 | Fase 2 de conversión (24/11/2026) | «Lo más pedido» por pedidos distintos (30 días, mínimo 2; etiqueta en los 6 primeros, sección en la portada y orden de la cola de redes). Comentarios: mensaje privado con la automatización de Meta Business Suite + respuesta pública automática desde `Redes.gs`. Google Shopping: «probar ya» (repo `TygerSolis.github.io` solo para verificar), sin productos con marcas ajenas. Reseñas: enlace del perfil de Google, atajo `/resena/`. |
 | D14 | Personalizador de llaveros (25/11/2026) | Página `/llavero/` para el llavero NUEVO con nombre (S/ 10; el cliente elige «letras unidas» o «placa rectangular») y el soporte para celular (S/ 12, precio de la hoja). Por cantidad: 12+ −15 % y 50+ −25 % (nombre 10/8.50/7.50; soporte 12/10/9). Máx. 12 letras, paleta básica de 10 colores (el dueño quita los que no tenga), 3 letras. Sin fotos de muestra por ahora: la vista previa es referencial y se confirma por WhatsApp. Pedido directo a WhatsApp (no al carrito). |
+| D15 | Saludo navideño con NFC (07/12/2026) | Página `/felices-fiestas/` (dirección que se graba en los chips; no cambiarla) a partir del diseño del dueño, como demo de NFC para clientes: un saludo general con opción de nombre (`?para=`), ejemplos de uso, guardar contacto, nieve suave y brillo, conteo de escaneos sin aviso de cookies. El chip lo puede reprogramar el cliente (guía en la página) o S3D sin costo. Fuera de Google y sin enlaces desde el catálogo. |
 
 Implementado (octubre de 2026):
 

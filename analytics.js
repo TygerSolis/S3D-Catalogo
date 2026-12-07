@@ -32,6 +32,9 @@
  *   ficha_vista      { producto }   clic en «Vistos recientemente» dentro de una ficha
  *   ficha_regalos    { producto }   se abre una ficha desde la guía de regalos
  *   guia_regalos     { producto }   se abre la guía de regalos desde el catálogo
+ *   fiestas_demo     { uso }        saludo NFC /felices-fiestas/: se elige un ejemplo de uso (wifi, whatsapp...)
+ *   fiestas_whatsapp { boton }      saludo NFC: clic en un botón de WhatsApp (cotizar, personalizado, cambiar)
+ *   fiestas_contacto (sin datos)    saludo NFC: se descarga el contacto de S3D (s3d.vcf)
  * Además Umami registra cada página vista; las páginas de producto aparecen por su URL.
  *
  * Para excluir tus propios dispositivos: abre el sitio una vez con ?sin-analitica
@@ -39,7 +42,8 @@
  *
  * Píxel de Meta (anuncios en Facebook e Instagram): pixelId lo escribe el generador desde config.json «metaPixel».
  * Vacío = apagado. Con número, cada visitante ve un aviso de cookies y el píxel SOLO se carga si pulsa «Aceptar»
- * (la decisión queda en el navegador; «Preferencias de cookies», al pie, permite cambiarla). Nunca en la vista previa.
+ * (la decisión queda en el navegador; «Preferencias de cookies», al pie, permite cambiarla). Nunca en la vista previa
+ * ni en páginas con <html data-sin-pixel> (el saludo NFC: una tarjeta de regalo no debe abrir con un aviso de cookies).
  * Eventos estándar que recibe Meta: PageView; ViewContent (ficha); AddToCart (pedido_agregar); Lead (clic_comprar,
  * pedido_enviar, cotizar_personalizado, llavero_pedir); Contact (clic_whatsapp); Search (busqueda).
  */
@@ -55,7 +59,8 @@
 
     // ---------- Píxel de Meta (solo con consentimiento) ----------
     const CLAVE_COOKIES = 's3d-cookies';
-    const pixelPosible = Boolean(CONFIG.pixelId) && location.hostname === CONFIG.pixelDominio && !location.pathname.includes('/vista-previa/');
+    const pixelPosible = Boolean(CONFIG.pixelId) && location.hostname === CONFIG.pixelDominio && !location.pathname.includes('/vista-previa/')
+        && !document.documentElement.hasAttribute('data-sin-pixel');
     let pixelActivo = false;
     const decision = () => { try { return localStorage.getItem(CLAVE_COOKIES); } catch (error) { return null; } };
     const guardarDecision = valor => { try { localStorage.setItem(CLAVE_COOKIES, valor); } catch (error) { /* sin almacenamiento */ } };
@@ -189,6 +194,7 @@
         if (enlace.closest('footer')) return 'pie';
         if (enlace.closest('#faq')) return 'faq';
         if (enlace.closest('#ll-form')) return 'llavero';
+        if (enlace.closest('.ff')) return 'felices-fiestas';
         return 'otro';
     };
     document.addEventListener('click', evento => {
