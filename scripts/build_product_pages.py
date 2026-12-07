@@ -1200,7 +1200,7 @@ def pagina_felices_fiestas() -> str:
     <link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../fonts.css?v=1">
-    <link rel="stylesheet" href="../fiestas.css?v=1">
+    <link rel="stylesheet" href="../fiestas.css?v=2">
 </head>
 <body class="ff-cuerpo">
     <div class="ff-nieve" aria-hidden="true">{nieve_fiestas()}</div>
