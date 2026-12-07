@@ -1135,7 +1135,7 @@ ICONOS_FIESTAS = {
     "contacto": '<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.2"/><path d="M5.8 16a3.4 3.4 0 0 1 6.4 0M14.5 10h4M14.5 13.5h3"/>',
     "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3"/>',
     "estrella": '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
-    "guardar": '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+    "agendar": '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 7.5v6M16 10.5h6"/>',
     "regalo": '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-3.5-6-4.5-6-1.5 0 1.5 3 1.5 6 1.5zM12 9c1.5-3.5 6-4.5 6-1.5 0 1.5-3 1.5-6 1.5z"/>',
     "cambiar": '<path d="M19.5 9A8 8 0 0 0 5.2 7.2M4.5 15a8 8 0 0 0 14.3 1.8M5 3.5v4h4M19 20.5v-4h-4"/>',
     "cerrar": '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -1249,7 +1249,7 @@ def pagina_felices_fiestas() -> str:
         activa = i == 0
         pestanas.append(f'<button type="button" role="tab" id="ff-tab-{uso}" aria-controls="ff-uso-{uso}" '
                         f'aria-selected="{"true" if activa else "false"}" tabindex="{0 if activa else -1}" data-uso="{uso}">{esc(chip)}</button>')
-        extra = ('\n                    <p><a class="ff-enlace" href="s3d.vcf" data-ff-contacto>Pruébelo: guarde el contacto de S3D</a></p>'
+        extra = ('\n                    <p><a class="ff-enlace" href="s3d.vcf" data-ff-contacto>Pruébelo: agende el número de S3D con un toque</a></p>'
                  if uso == "contacto" else "")
         paneles.append(f"""                <div class="ff-uso" role="tabpanel" id="ff-uso-{uso}" aria-labelledby="ff-tab-{uso}"{"" if activa else " hidden"}>
                     <div class="ff-aviso" aria-hidden="true">
@@ -1329,7 +1329,7 @@ def pagina_felices_fiestas() -> str:
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-usos">{icono_fiestas("wifi")}<span>Usos del chip</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-saludo">{icono_fiestas("regalo")}<span>Su propio saludo</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-cambiar">{icono_fiestas("cambiar")}<span>Cambiar el chip</span></button>
-                <a class="ff-opcion" href="s3d.vcf" data-ff-contacto>{icono_fiestas("guardar")}<span>Guardar contacto</span></a>
+                <a class="ff-opcion" href="s3d.vcf" data-ff-contacto aria-label="Agéndanos: guardar el número de S3D en sus contactos">{icono_fiestas("agendar")}<span>Agéndanos</span></a>
             </div>
             <a class="ff-btn" href="{wa_cotizar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cotizar">{icono_fiestas("chat")}Personalizar o cotizar para mi oficina</a>
             <footer class="ff-pie">Diseñado y fabricado por <strong>S3D · Soluciones 3D</strong> · <a href="../">Catálogo</a> · <a href="../privacidad/">Privacidad</a></footer>

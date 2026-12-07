@@ -163,7 +163,7 @@ La CI (`pruebas.yml`) falla si los archivos generados o `tailwind.css` no están
   textContent). Todo entra en UNA pantalla de celular (pedido del dueño): guirnalda con esferas (`guirnalda_fiestas`), árbol con
   luces y regalos (`arbol_fiestas`; arriba del saludo en pantallas altas), nieve con copos ❄, saludo, cuatro opciones y el botón de
   WhatsApp; «Usos del chip» (pestañas `USOS_NFC`), «Su propio saludo» (vista previa y WhatsApp con el nombre) y «Cambiar el chip»
-  (NFC Tools, sin «Bloquear», o S3D sin costo) se abren en ventanas `<dialog>` (✕, Esc o tocar fuera); «Guardar contacto» baja
+  (NFC Tools, sin «Bloquear», o S3D sin costo) se abren en ventanas `<dialog>` (✕, Esc o tocar fuera); «Agéndanos» (pedido del dueño) baja
   `felices-fiestas/s3d.vcf` (`vcard_s3d`, número y web de `config.json`, logo incrustado). Eventos `fiestas_ventana`,
   `fiestas_demo`, `fiestas_whatsapp`, `fiestas_contacto`; los clics a
   WhatsApp cuentan como zona `felices-fiestas`. Diseño base del dueño (oscuro con dorado). Pruebas en `tests/fiestas.cjs`.
