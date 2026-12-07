@@ -2,9 +2,11 @@
  * Saludo navideño con NFC (/felices-fiestas/, D15).
  *  - ?para=<nombre> personaliza el título («¡Felices Fiestas, equipo de X!»): cada chip puede llevar su propio enlace.
  *    El nombre se limpia (letras, números, espacio y & . , ' ( ) · -; máx. 40) y se escribe con textContent.
+ *  - Todo entra en una pantalla: las opciones abren ventanas (<dialog>) que se cierran con ✕, Esc o tocando fuera.
  *  - Ejemplos de uso en pestañas accesibles (clic, flechas, Inicio y Fin): qué pasaría al acercar el celular.
  *  - «Su propio saludo»: vista previa con el nombre que escribe el visitante; el WhatsApp lleva ese nombre.
- *  - Analítica: fiestas_demo { uso }, fiestas_whatsapp { boton }, fiestas_contacto (analytics.js; sin píxel aquí).
+ *  - Analítica: fiestas_ventana { ventana }, fiestas_demo { uso }, fiestas_whatsapp { boton }, fiestas_contacto
+ *    (analytics.js; sin píxel aquí).
  */
 (function () {
     const MAX = 40;
@@ -19,8 +21,25 @@
     if (para && caja && destino) {
         destino.textContent = para;
         caja.hidden = false;
+        caja.closest('h1').classList.add('ff-con-nombre');   // título más pequeño para que siga entrando en pantalla
         document.title = `¡Felices Fiestas, ${para}! | S3D`;
     }
+
+    // ---------- Ventanas ----------
+    document.querySelectorAll('[data-hoja]').forEach(boton => {
+        boton.addEventListener('click', () => {
+            const hoja = document.getElementById(boton.dataset.hoja);
+            if (!hoja || typeof hoja.showModal !== 'function' || hoja.open) return;
+            hoja.showModal();
+            track('fiestas_ventana', { ventana: boton.dataset.hoja.replace('ff-hoja-', '') });
+        });
+    });
+    document.querySelectorAll('.ff-hoja').forEach(hoja => {
+        // Tocar fuera (el fondo es el propio <dialog>: su contenido ocupa todo el recuadro) o la ✕ la cierra.
+        hoja.addEventListener('click', evento => {
+            if (evento.target === hoja || evento.target.closest('[data-cerrar]')) hoja.close();
+        });
+    });
 
     // ---------- Ejemplos de uso (pestañas) ----------
     const pestanas = [...document.querySelectorAll('.ff-usos [role="tab"]')];

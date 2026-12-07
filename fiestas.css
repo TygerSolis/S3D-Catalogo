@@ -1,4 +1,5 @@
-/* Saludo navideño con NFC (/felices-fiestas/, D15): tarjeta oscura con dorado, nieve suave y ejemplos de uso.
+/* Saludo navideño con NFC (/felices-fiestas/, D15): tarjeta oscura con dorado que entra en una sola pantalla
+   (guirnalda, árbol con luces, saludo y cuatro opciones que abren ventanas desde abajo) y nieve.
    Página aparte (sin la cabecera ni el pie del catálogo); usa las tipografías de fonts.css. */
 :root {
     --ff-fondo: #0f1012;
@@ -13,6 +14,7 @@
 * { box-sizing: border-box; }
 html { background: var(--ff-fondo); }
 .ff-cuerpo {
+    align-items: center;
     background: radial-gradient(circle at 50% -10%, #272a35 0%, #16171c 45%, var(--ff-fondo) 80%);
     color: var(--ff-texto);
     display: flex;
@@ -22,51 +24,76 @@ html { background: var(--ff-fondo); }
     min-height: 100vh;
     min-height: 100dvh;
     overflow-x: hidden;
-    padding: max(24px, env(safe-area-inset-top)) 16px max(32px, env(safe-area-inset-bottom));
+    padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
 }
 .ff-cuerpo a { color: var(--ff-oro-suave); }
 .ff-cuerpo :focus-visible { outline: 2px solid var(--ff-oro-suave); outline-offset: 3px; }
 
-/* Nieve: copos con posición y velocidad propias (variables escritas por el generador). */
+/* ---------- Nieve: puntos y copos con posición y velocidad propias (variables del generador) ---------- */
 .ff-nieve { inset: 0; overflow: hidden; pointer-events: none; position: fixed; z-index: 0; }
-.ff-nieve i {
+.ff-nieve i, .ff-nieve b {
     animation: ff-caer var(--t) linear var(--d) infinite;
-    background: #fff;
-    border-radius: 50%;
-    height: var(--s);
     left: var(--x);
     opacity: var(--o);
     position: absolute;
-    top: -12px;
-    width: var(--s);
+    top: -24px;
 }
-@keyframes ff-caer { to { transform: translate3d(var(--v), 105vh, 0); } }
+.ff-nieve i { background: #fff; border-radius: 50%; box-shadow: 0 0 6px rgba(255, 255, 255, .6); height: var(--s); width: var(--s); }
+.ff-nieve b { color: #fff; font-family: system-ui, sans-serif; font-size: var(--s); font-weight: 400; line-height: 1; text-shadow: 0 0 8px rgba(255, 255, 255, .5); }
+@keyframes ff-caer { to { transform: translate3d(var(--v), calc(100vh + 48px), 0) rotate(240deg); } }
 
-.ff { margin-block: auto; max-width: 440px; position: relative; width: 100%; z-index: 1; }
+/* ---------- Tarjeta: ocupa la pantalla y reparte el contenido ---------- */
+.ff { max-width: 440px; position: relative; width: 100%; z-index: 1; }
 .ff-tarjeta {
     animation: ff-entrar .7s ease-out both;
-    background: linear-gradient(180deg, rgba(255, 255, 255, .025), transparent 35%), var(--ff-tarjeta);
+    background: linear-gradient(180deg, rgba(255, 255, 255, .03), transparent 35%), var(--ff-tarjeta);
     border: 1px solid var(--ff-borde);
     border-radius: 22px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, .45), 0 0 70px -24px rgba(212, 175, 55, .35);
-    padding: 28px 22px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(10px, 2.2dvh, 20px);
+    min-height: min(calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 860px);
+    overflow: hidden;
+    padding: 0 16px 12px;
     text-align: center;
 }
 @keyframes ff-entrar { from { opacity: 0; transform: translateY(14px) scale(.98); } }
 
-.ff-logo { border-radius: 16px; box-shadow: 0 0 0 2px var(--ff-borde), 0 8px 24px rgba(0, 0, 0, .45); display: block; height: 64px; margin: 0 auto 16px; width: 64px; }
+/* Guirnalda (cuelga del borde superior) */
+.ff-guirnalda { display: block; flex: none; height: auto; margin: 0 -16px -8px; overflow: visible; width: calc(100% + 32px); }
+.ff-foco { animation: ff-titilar 1.6s ease-in-out var(--r) infinite alternate; }
+.ff-bombilla { fill: var(--c); }
+.ff-halo { fill: var(--c); opacity: .22; }
+@keyframes ff-titilar { from { opacity: .35; } to { opacity: 1; } }
+.ff-esfera { animation: ff-mecer 3.2s ease-in-out var(--d) infinite alternate; }
+@keyframes ff-mecer { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
+
 .ff-sello {
+    align-self: center;
     background: rgba(212, 175, 55, .08);
     border: 1px solid var(--ff-borde);
     border-radius: 999px;
     color: var(--ff-oro-suave);
-    display: inline-block;
-    font-size: 11px;
-    letter-spacing: 1.4px;
-    margin: 0 0 18px;
-    padding: 6px 12px;
+    font-size: 10.5px;
+    letter-spacing: 1.3px;
+    margin: auto 0 0;   /* contenido agrupado al centro: guirnalda arriba, pie abajo */
+    padding: 5px 12px;
     text-transform: uppercase;
 }
+
+/* Árbol + saludo, lado a lado */
+.ff-portada { align-items: center; display: grid; gap: 12px; grid-template-columns: clamp(100px, 38%, 170px) 1fr; text-align: left; }
+.ff-arbol { display: block; height: auto; max-height: clamp(130px, 27dvh, 240px); overflow: visible; width: 100%; }
+.ff-luz { animation: ff-titilar 1.4s ease-in-out var(--r) infinite alternate; fill: var(--c); }
+.ff-estrella { animation: ff-latir 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+.ff-resplandor { animation: ff-titilar 2.4s ease-in-out infinite alternate; }
+/* Pantallas altas: hay espacio para un árbol más grande, arriba del saludo. */
+@media (min-height: 760px) {
+    .ff-portada { gap: 10px; grid-template-columns: 1fr; text-align: center; }
+    .ff-arbol { aspect-ratio: 120 / 172; height: clamp(150px, 24dvh, 230px); margin: 0 auto; max-height: none; width: auto; }
+}
+@keyframes ff-latir { 0%, 100% { transform: scale(.92) rotate(-4deg); } 50% { transform: scale(1.08) rotate(4deg); } }
 .ff h1 {
     animation: ff-brillo 7s ease-in-out infinite;
     background: linear-gradient(110deg, #fff 0%, #fff 32%, var(--ff-oro-suave) 50%, #fff 68%, #fff 100%);
@@ -75,32 +102,105 @@ html { background: var(--ff-fondo); }
     background-clip: text;
     color: transparent;
     font-family: 'Space Grotesk', system-ui, sans-serif;
-    font-size: clamp(1.75rem, 8vw, 2.15rem);
+    font-size: clamp(1.6rem, 7.4vw, 2.1rem);
     letter-spacing: -.02em;
-    line-height: 1.15;
-    margin: 0 0 12px;
+    line-height: 1.1;
+    margin: 0 0 8px;
     overflow-wrap: anywhere;
 }
+.ff h1.ff-con-nombre { font-size: clamp(1.2rem, 5.4vw, 1.6rem); }
 @keyframes ff-brillo { 0%, 100% { background-position: 100% 0; } 50% { background-position: 0 0; } }
-.ff-intro { color: #d1d5db; font-size: 15px; line-height: 1.6; margin: 0 0 16px; }
-.ff-tap { align-items: center; color: var(--ff-suave); display: flex; font-size: 13px; gap: 10px; justify-content: center; line-height: 1.45; margin: 0; text-align: left; }
+.ff-intro { color: #d1d5db; font-size: clamp(13px, 3.6vw, 15px); line-height: 1.5; margin: 0; }
+.ff-tap { align-items: center; color: var(--ff-suave); display: flex; font-size: 12.5px; gap: 10px; justify-content: center; line-height: 1.4; margin: 0; text-align: left; }
 .ff-tap strong { color: var(--ff-oro-suave); }
-.ff-ondas { animation: ff-pulso 2.4s ease-in-out infinite; color: var(--ff-oro); flex: none; height: 26px; width: 26px; }
+.ff-ondas { animation: ff-pulso 2.4s ease-in-out infinite; color: var(--ff-oro); flex: none; height: 24px; width: 24px; }
 @keyframes ff-pulso { 0%, 100% { opacity: .55; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.06); } }
-.ff-divisor { background: linear-gradient(90deg, transparent, var(--ff-borde), transparent); height: 1px; margin: 22px 0; }
 
-/* Recuadro NFC y ejemplos de uso (pestañas). */
-.ff-nfc, .ff-bloque {
-    background: rgba(255, 255, 255, .03);
-    border: 1px solid rgba(255, 255, 255, .08);
-    border-radius: 16px;
-    margin-bottom: 18px;
-    padding: 18px 16px;
+/* Cuatro opciones */
+.ff-opciones { display: grid; gap: 8px; grid-template-columns: 1fr 1fr; }
+.ff-opcion {
+    align-items: center;
+    background: rgba(255, 255, 255, .04);
+    border: 1px solid rgba(212, 175, 55, .22);
+    border-radius: 14px;
+    color: var(--ff-texto);
+    cursor: pointer;
+    display: flex;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    gap: 9px;
+    line-height: 1.25;
+    min-height: 52px;
+    padding: 10px 12px;
     text-align: left;
+    text-decoration: none;
+    transition: background .2s ease, border-color .2s ease;
 }
-.ff-nfc-titulo, .ff-bloque h2 { color: var(--ff-oro-suave); font-size: 14px; font-weight: 700; margin: 0 0 8px; }
-.ff-nfc p, .ff-bloque p, .ff-bloque li { color: var(--ff-suave); font-size: 13.5px; line-height: 1.55; margin: 0 0 12px; }
-.ff-nfc strong, .ff-bloque strong { color: var(--ff-texto); }
+.ff-cuerpo .ff-opcion { color: var(--ff-texto); }
+.ff-opcion:hover { background: rgba(212, 175, 55, .1); border-color: var(--ff-borde); }
+.ff-opcion .ff-icono { color: var(--ff-oro-suave); flex: none; }
+
+/* Botones */
+.ff-btn {
+    align-items: center;
+    background: linear-gradient(135deg, var(--ff-oro) 0%, #b89225 100%);
+    border: 1px solid transparent;
+    border-radius: 12px;
+    display: flex;
+    font-size: 14.5px;
+    font-weight: 700;
+    gap: 8px;
+    justify-content: center;
+    line-height: 1.3;
+    padding: 13px 16px;
+    text-align: center;
+    text-decoration: none;
+    transition: transform .15s ease, opacity .15s ease;
+}
+.ff-cuerpo .ff-btn { color: #111; }
+.ff-tarjeta > .ff-btn { margin-bottom: auto; }
+.ff-btn:active, .ff-opcion:active { opacity: .9; transform: scale(.98); }
+.ff-btn .ff-icono { flex: none; }
+.ff-enlace { font-weight: 700; }
+
+.ff-pie { color: #6b7280; font-size: 11px; letter-spacing: .3px; line-height: 1.5; margin: 0; }
+.ff-pie strong { color: #9ca3af; font-weight: 600; }
+.ff-cuerpo .ff-pie a { color: #9ca3af; }
+
+/* ---------- Ventanas (dialog): suben desde abajo en el celular, centradas en pantallas grandes ---------- */
+.ff-hoja {
+    background: var(--ff-tarjeta);
+    border: 1px solid var(--ff-borde);
+    border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -20px 50px rgba(0, 0, 0, .5);
+    color: var(--ff-texto);
+    margin: auto auto 0;
+    max-height: 88dvh;
+    max-width: 440px;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0;
+    width: 100%;
+}
+.ff-hoja[open] { animation: ff-subir .3s ease-out; }
+.ff-hoja::backdrop { background: rgba(0, 0, 0, .62); }
+@keyframes ff-subir { from { opacity: .4; transform: translateY(40px); } }
+.ff-hoja-marco { padding: 8px 18px max(20px, env(safe-area-inset-bottom)); text-align: left; }
+.ff-hoja-marco::before { background: rgba(255, 255, 255, .22); border-radius: 999px; content: ''; display: block; height: 4px; margin: 0 auto 10px; width: 40px; }
+.ff-hoja-cabeza { align-items: flex-start; display: flex; gap: 12px; justify-content: space-between; margin-bottom: 10px; }
+.ff-hoja h2 { color: var(--ff-oro-suave); font-size: 15px; line-height: 1.35; margin: 6px 0 0; }
+.ff-cerrar { align-items: center; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .12); border-radius: 999px; color: var(--ff-texto); cursor: pointer; display: flex; flex: none; height: 36px; justify-content: center; width: 36px; }
+.ff-hoja p, .ff-hoja li { color: var(--ff-suave); font-size: 13.5px; line-height: 1.55; margin: 0 0 12px; }
+.ff-hoja strong { color: var(--ff-texto); }
+@media (min-width: 600px) {
+    .ff-hoja { border-bottom: 1px solid var(--ff-borde); border-radius: 20px; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); margin: auto; }
+    .ff-hoja-marco { padding-bottom: 20px; }
+    .ff-hoja-marco::before { display: none; }
+}
+
+/* Ejemplos de uso (pestañas) */
 .ff-usos { display: flex; flex-wrap: wrap; gap: 6px; }
 .ff-usos button {
     background: rgba(212, 175, 55, .1);
@@ -118,13 +218,10 @@ html { background: var(--ff-fondo); }
 .ff-usos button[aria-selected="true"] { background: var(--ff-oro); border-color: var(--ff-oro); color: #111; font-weight: 700; }
 .ff-uso { animation: ff-aparecer .35s ease-out both; margin-top: 14px; }
 .ff-uso p { margin-bottom: 8px; }
-.ff-nfc .ff-ideal { color: var(--ff-oro-suave); font-size: 12.5px; }
+.ff-hoja .ff-ideal { color: var(--ff-oro-suave); font-size: 12.5px; }
 @keyframes ff-aparecer { from { opacity: 0; transform: translateY(6px); } }
-
-/* Lo que vería el celular al acercarlo (maqueta de notificación). */
 .ff-aviso {
     align-items: center;
-    backdrop-filter: blur(6px);
     background: rgba(255, 255, 255, .07);
     border: 1px solid rgba(255, 255, 255, .1);
     border-radius: 14px;
@@ -141,34 +238,9 @@ html { background: var(--ff-fondo); }
 .ff-aviso-texto small { color: var(--ff-suave); font-size: 12px; line-height: 1.35; }
 .ff-aviso em { background: rgba(212, 175, 55, .16); border-radius: 999px; color: var(--ff-oro-suave); font-size: 12px; font-style: normal; font-weight: 700; padding: 5px 10px; }
 
-/* Botones */
-.ff-acciones { display: grid; gap: 10px; margin-bottom: 18px; }
-.ff-btn {
-    align-items: center;
-    background: linear-gradient(135deg, var(--ff-oro) 0%, #b89225 100%);
-    border: 1px solid transparent;
-    border-radius: 12px;
-    color: #111;
-    display: flex;
-    font-size: 14.5px;
-    font-weight: 700;
-    gap: 8px;
-    justify-content: center;
-    line-height: 1.3;
-    padding: 13px 16px;
-    text-align: center;
-    text-decoration: none;
-    transition: transform .15s ease, opacity .15s ease;
-}
-.ff-cuerpo .ff-btn { color: #111; }
-.ff-cuerpo .ff-btn-borde { background: transparent; border-color: var(--ff-borde); color: var(--ff-oro-suave); }
-.ff-btn:active { opacity: .9; transform: scale(.98); }
-.ff-btn .ff-icono { flex: none; }
-.ff-enlace { font-weight: 700; }
-
-/* Saludo con nombre */
-.ff-bloque label { color: var(--ff-texto); display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-.ff-bloque input {
+/* Su propio saludo */
+.ff-hoja label { color: var(--ff-texto); display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.ff-hoja input {
     background: rgba(0, 0, 0, .25);
     border: 1px solid rgba(255, 255, 255, .16);
     border-radius: 10px;
@@ -178,9 +250,9 @@ html { background: var(--ff-fondo); }
     padding: 11px 12px;
     width: 100%;
 }
-.ff-bloque input::placeholder { color: #6b7280; }
-.ff-bloque input:focus { border-color: var(--ff-oro); outline: none; }
-.ff-bloque .ff-muestra {
+.ff-hoja input::placeholder { color: #6b7280; }
+.ff-hoja input:focus { border-color: var(--ff-oro); outline: none; }
+.ff-hoja .ff-muestra {
     background: rgba(212, 175, 55, .06);
     border: 1px dashed var(--ff-borde);
     border-radius: 12px;
@@ -194,24 +266,15 @@ html { background: var(--ff-fondo); }
     text-align: center;
 }
 
-/* Cómo reprogramar la pieza */
-.ff-cambiar summary { color: var(--ff-oro-suave); cursor: pointer; font-size: 14px; font-weight: 700; list-style: none; padding-right: 24px; position: relative; }
-.ff-cambiar summary::-webkit-details-marker { display: none; }
-.ff-cambiar summary::after { content: '+'; font-size: 20px; line-height: 1; position: absolute; right: 0; top: -2px; transition: transform .2s ease; }
-.ff-cambiar[open] summary::after { transform: rotate(45deg); }
-.ff-cambiar ol { margin: 14px 0 12px; padding-left: 20px; }
-.ff-cambiar li { margin-bottom: 8px; }
-.ff-bloque .ff-ojo { background: rgba(220, 38, 38, .1); border: 1px solid rgba(248, 113, 113, .35); border-radius: 10px; color: #fecaca; padding: 8px 10px; }
-
-.ff-pie { color: #6b7280; font-size: 11.5px; letter-spacing: .4px; margin-top: 6px; }
-.ff-pie p { margin: 0 0 6px; }
-.ff-pie strong { color: #9ca3af; font-weight: 600; }
-.ff-pie a { color: #9ca3af; }
+/* Cómo cambiar el chip */
+.ff-hoja ol { margin: 0 0 12px; padding-left: 20px; }
+.ff-hoja li { margin-bottom: 8px; }
+.ff-hoja .ff-ojo { background: rgba(220, 38, 38, .1); border: 1px solid rgba(248, 113, 113, .35); border-radius: 10px; color: #fecaca; padding: 8px 10px; }
 
 @media (prefers-reduced-motion: reduce) {
     .ff-nieve { display: none; }
-    .ff-tarjeta, .ff h1, .ff-ondas, .ff-uso { animation: none; }
-    .ff-btn, .ff-usos button { transition: none; }
+    .ff-tarjeta, .ff h1, .ff-ondas, .ff-uso, .ff-foco, .ff-luz, .ff-estrella, .ff-resplandor, .ff-esfera, .ff-hoja[open] { animation: none; }
+    .ff-btn, .ff-opcion, .ff-usos button { transition: none; }
 }
 @media (forced-colors: active) {
     .ff h1 { background: none; color: CanvasText; }

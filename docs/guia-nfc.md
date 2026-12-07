@@ -1,8 +1,9 @@
 # Saludo navideño con NFC (`/felices-fiestas/`)
 
 Página de demostración para los clientes que reciben una pieza con chip NFC: al acercar el celular se abre un saludo
-navideño que explica qué es el NFC, muestra ejemplos de uso (Wi-Fi, WhatsApp, web, contacto, LinkedIn, reseñas), permite
-guardar el contacto de S3D, probar un saludo con el nombre de su empresa y explica cómo cambiar lo que abre la pieza.
+navideño (guirnalda, árbol con luces, regalos y nieve) que entra en una sola pantalla. Cuatro botones abren ventanas:
+ejemplos de uso (Wi-Fi, WhatsApp, web, contacto, LinkedIn, reseñas), un saludo con el nombre de su empresa y cómo cambiar
+lo que abre la pieza; el cuarto guarda el contacto de S3D en el celular.
 No aparece en Google ni tiene enlaces desde el catálogo, y no muestra el aviso de cookies.
 
 ## 1. Dirección que se graba en los chips

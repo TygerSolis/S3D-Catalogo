@@ -12,6 +12,7 @@ Hay que volver a ejecutarlo cada vez que cambie productos.json.
 import base64
 import html
 import json
+import math
 import re
 import shutil
 import sys
@@ -1135,7 +1136,12 @@ ICONOS_FIESTAS = {
     "linkedin": '<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10.5V16M8 7.6v.1M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3"/>',
     "estrella": '<path d="m12 3.5 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>',
     "guardar": '<path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/>',
+    "regalo": '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-3.5-6-4.5-6-1.5 0 1.5 3 1.5 6 1.5zM12 9c1.5-3.5 6-4.5 6-1.5 0 1.5-3 1.5-6 1.5z"/>',
+    "cambiar": '<path d="M19.5 9A8 8 0 0 0 5.2 7.2M4.5 15a8 8 0 0 0 14.3 1.8M5 3.5v4h4M19 20.5v-4h-4"/>',
+    "cerrar": '<path d="M6 6l12 12M18 6 6 18"/>',
 }
+
+COLORES_LUCES = ["#ef4444", "#facc15", "#22c55e", "#60a5fa"]
 
 
 def icono_fiestas(nombre: str, clase: str = "ff-icono") -> str:
@@ -1143,22 +1149,96 @@ def icono_fiestas(nombre: str, clase: str = "ff-icono") -> str:
             f'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{ICONOS_FIESTAS[nombre]}</svg>')
 
 
-def nieve_fiestas(cantidad: int = 26) -> str:
-    """Copos con posición, tamaño y velocidad fijos (la página generada no cambia entre ejecuciones)."""
-    copos = []
-    for i in range(cantidad):
+def nieve_fiestas(puntos: int = 28, copos: int = 10) -> str:
+    """Nieve con posición, tamaño y velocidad fijos (la página generada no cambia entre ejecuciones): puntos y copos ❄."""
+    nieve = []
+    for i in range(puntos):
         x = (i * 37 + 11) % 100
-        tamano = 2 + (i * 7) % 4
+        tamano = 2 + (i * 7) % 5
         duracion = 9 + (i * 5) % 9
         retraso = -((i * 13) % 17)
         deriva = ((i * 11) % 41) - 20
-        opacidad = 0.25 + ((i * 3) % 6) / 10
-        copos.append(f'<i style="--x:{x}%;--s:{tamano}px;--t:{duracion}s;--d:{retraso}s;--v:{deriva}px;--o:{opacidad:.2f}"></i>')
-    return "".join(copos)
+        opacidad = 0.35 + ((i * 3) % 6) / 10
+        nieve.append(f'<i style="--x:{x}%;--s:{tamano}px;--t:{duracion}s;--d:{retraso}s;--v:{deriva}px;--o:{min(opacidad, .9):.2f}"></i>')
+    for i in range(copos):
+        x = (i * 29 + 5) % 100
+        tamano = 11 + (i * 5) % 9
+        duracion = 12 + (i * 7) % 8
+        retraso = -((i * 7) % 19)
+        deriva = ((i * 17) % 61) - 30
+        opacidad = 0.45 + ((i * 3) % 4) / 10
+        nieve.append(f'<b style="--x:{x}%;--s:{tamano}px;--t:{duracion}s;--d:{retraso}s;--v:{deriva}px;--o:{opacidad:.2f}">❄&#xFE0E;</b>')
+    return "".join(nieve)
+
+
+def guirnalda_fiestas() -> str:
+    """Guirnalda de luces que cuelga en cuatro tramos, con dos esferas que se mecen (SVG decorativo)."""
+    tramos = [(0, 100), (100, 200), (200, 300), (300, 400)]
+    alto, caida = 6, 46   # y de los puntos de amarre y del punto de control (la curva baja ~20)
+    cable = "M0 6" + "".join(f" Q{(a + b) / 2} {caida} {b} {alto}" for a, b in tramos)
+    focos = []
+    n = 0
+    for a, b in tramos:
+        for t in (0.2, 0.5, 0.8):
+            x = (1 - t) ** 2 * a + 2 * (1 - t) * t * (a + b) / 2 + t ** 2 * b
+            y = (1 - t) ** 2 * alto + 2 * (1 - t) * t * caida + t ** 2 * alto
+            color = COLORES_LUCES[n % len(COLORES_LUCES)]
+            focos.append(f'<g class="ff-foco" style="--c:{color};--r:{(n * 0.37) % 1.6:.2f}s">'
+                         f'<circle class="ff-halo" cx="{x:.1f}" cy="{y + 10:.1f}" r="9"/>'
+                         f'<rect x="{x - 2:.1f}" y="{y - 1:.1f}" width="4" height="5" rx="1" fill="#4b5563"/>'
+                         f'<ellipse class="ff-bombilla" cx="{x:.1f}" cy="{y + 9.5:.1f}" rx="3.6" ry="5.4"/></g>')
+            n += 1
+    esferas = []
+    for x, largo, r, color, claro, retraso in ((100, 40, 11, "#d4af37", "#fde68a", "0s"), (300, 30, 9, "#dc2626", "#fca5a5", "-1.3s")):
+        esferas.append(f'<g class="ff-esfera" style="transform-origin:{x}px {alto}px;--d:{retraso}">'
+                       f'<line x1="{x}" y1="{alto}" x2="{x}" y2="{alto + largo}" stroke="#9ca3af" stroke-width="1"/>'
+                       f'<rect x="{x - 3}" y="{alto + largo - 1}" width="6" height="5" rx="1" fill="#9ca3af"/>'
+                       f'<circle cx="{x}" cy="{alto + largo + 4 + r}" r="{r}" fill="{color}"/>'
+                       f'<path d="M{x - r + 2} {alto + largo + 4 + r} Q{x} {alto + largo + 4 + r + 4} {x + r - 2} {alto + largo + 4 + r}" stroke="{claro}" stroke-width="1.4" fill="none" opacity=".8"/>'
+                       f'<circle cx="{x - r * 0.38:.1f}" cy="{alto + largo + 4 + r * 0.62:.1f}" r="{r * 0.28:.1f}" fill="#fff" opacity=".55"/></g>')
+    return (f'<svg class="ff-guirnalda" viewBox="0 0 400 80" aria-hidden="true">'
+            f'<path d="{cable}" fill="none" stroke="#14532d" stroke-width="3" stroke-linecap="round"/>'
+            f'<path d="{cable}" fill="none" stroke="#166534" stroke-width="1.2" stroke-dasharray="2 5" stroke-linecap="round"/>'
+            f'{"".join(esferas)}{"".join(focos)}</svg>')
+
+
+def arbol_fiestas() -> str:
+    """Árbol de Navidad con estrella, luces que titilan y regalos al pie (SVG decorativo)."""
+    puntas = []
+    for k in range(10):
+        radio = 12 if k % 2 == 0 else 5
+        angulo = -math.pi / 2 + k * math.pi / 5
+        puntas.append(f"{60 + radio * math.cos(angulo):.1f},{17 + radio * math.sin(angulo):.1f}")
+    luces = [(52, 44), (68, 52), (58, 58), (44, 76), (62, 82), (78, 88), (50, 94), (34, 112), (52, 118), (70, 116),
+             (88, 124), (42, 132), (62, 136), (80, 138)]
+    puntos = "".join(f'<circle class="ff-luz" cx="{x}" cy="{y}" r="2.6" style="--c:{COLORES_LUCES[i % 4]};--r:{(i * 0.29) % 1.4:.2f}s"/>'
+                     for i, (x, y) in enumerate(luces))
+    return f"""<svg class="ff-arbol" viewBox="0 0 120 172" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="ff-verde" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22c55e"/><stop offset="1" stop-color="#14532d"/></linearGradient>
+                        <radialGradient id="ff-resplandor"><stop offset="0" stop-color="#fde68a" stop-opacity=".9"/><stop offset="1" stop-color="#fde68a" stop-opacity="0"/></radialGradient>
+                    </defs>
+                    <ellipse cx="60" cy="164" rx="58" ry="6" fill="#fff" opacity=".14"/>
+                    <rect x="53" y="136" width="14" height="20" rx="2" fill="#78350f"/>
+                    <path d="M60 80 106 140Q60 150 14 140Z" fill="url(#ff-verde)"/>
+                    <path d="M60 48 94 100Q60 108 26 100Z" fill="url(#ff-verde)"/>
+                    <path d="M60 24 84 64Q60 70 36 64Z" fill="url(#ff-verde)"/>
+                    <path d="M40 62Q62 74 82 60M30 98Q62 114 92 96M18 138Q60 154 102 136" fill="none" stroke="#f0d78c" stroke-width="2.2" stroke-dasharray=".5 4.5" stroke-linecap="round"/>
+                    {puntos}
+                    <circle class="ff-resplandor" cx="60" cy="17" r="20" fill="url(#ff-resplandor)"/>
+                    <polygon class="ff-estrella" points="{' '.join(puntas)}" fill="#facc15" stroke="#fde68a" stroke-width="1"/>
+                    <g class="ff-regalos">
+                        <rect x="2" y="140" width="32" height="24" rx="2" fill="#dc2626"/><rect x="15" y="140" width="6" height="24" fill="#facc15"/><rect x="2" y="149" width="32" height="5" fill="#facc15"/>
+                        <path d="M18 140c-6-7-13-3-8 0zM18 140c6-7 13-3 8 0z" fill="#facc15"/>
+                        <rect x="66" y="150" width="20" height="14" rx="2" fill="#2563eb"/><rect x="74" y="150" width="4" height="14" fill="#e5e7eb"/>
+                        <rect x="86" y="144" width="30" height="20" rx="2" fill="#d4af37"/><rect x="98" y="144" width="6" height="20" fill="#b91c1c"/><rect x="86" y="151" width="30" height="5" fill="#b91c1c"/>
+                        <path d="M101 144c-5-6-11-3-7 0zM101 144c5-6 11-3 7 0z" fill="#b91c1c"/>
+                    </g>
+                </svg>"""
 
 
 def pagina_felices_fiestas() -> str:
-    """Saludo navideño con NFC: qué es, ejemplos de uso, saludo con nombre, cómo reprogramar la pieza y contacto."""
+    """Saludo navideño con NFC: todo en una pantalla (saludo, decoración y cuatro opciones que abren ventanas)."""
     def wa(texto: str) -> str:
         return esc(f"https://api.whatsapp.com/send?phone={WHATSAPP}&text={quote(texto, safe='')}")
     wa_cotizar = wa("Hola S3D, acabo de escanear el obsequio NFC y me gustaría personalizarlo o cotizar piezas NFC para mi oficina.")
@@ -1180,6 +1260,35 @@ def pagina_felices_fiestas() -> str:
                     <p>{esc(texto)}</p>
                     <p class="ff-ideal">Ideal para {esc(ideal)}.</p>{extra}
                 </div>""")
+
+    def hoja(id_: str, titulo: str, cuerpo: str) -> str:
+        return f"""    <dialog class="ff-hoja" id="ff-hoja-{id_}" aria-labelledby="ff-hoja-{id_}-titulo">
+        <div class="ff-hoja-marco">
+            <div class="ff-hoja-cabeza">
+                <h2 id="ff-hoja-{id_}-titulo">{titulo}</h2>
+                <button type="button" class="ff-cerrar" data-cerrar aria-label="Cerrar">{icono_fiestas("cerrar")}</button>
+            </div>
+{cuerpo}
+        </div>
+    </dialog>"""
+
+    hoja_usos = hoja("usos", "⚡ Esta pieza es interactiva y reutilizable", f"""            <p>El chip NFC integrado en este obsequio es <strong>100% modificable</strong>. Cuando termine la campaña navideña, pueden cambiar lo que abre, sin costo, para darle un uso funcional en su oficina. Toque un ejemplo:</p>
+            <div class="ff-usos" role="tablist" aria-label="Ejemplos de uso del chip NFC">
+                {"".join(pestanas)}
+            </div>
+{chr(10).join(paneles)}""")
+    hoja_saludo = hoja("saludo", "✦ Su propio saludo NFC", f"""            <p>Este mismo detalle puede llevar el nombre de su empresa para regalar a sus clientes, colaboradores o proveedores. Pruébelo:</p>
+            <label for="ff-nombre">Nombre para el saludo</label>
+            <input id="ff-nombre" type="text" maxlength="40" autocomplete="organization" placeholder="Ej.: equipo de Ferretería López">
+            <p class="ff-muestra" aria-live="polite">¡Felices Fiestas, <span id="ff-muestra-nombre">equipo de Ferretería López</span>!</p>
+            <a class="ff-btn" id="ff-pedir-personal" href="{wa_personal}" target="_blank" rel="noopener noreferrer" data-ff-boton="personalizado">{icono_fiestas("chat")}Quiero mi saludo personalizado</a>""")
+    hoja_cambiar = hoja("cambiar", "¿Cómo cambio lo que abre esta pieza?", f"""            <ol>
+                <li>Instale gratis la app <strong>NFC Tools</strong> (Android, o iPhone 7 en adelante). En Android, active el NFC en Ajustes.</li>
+                <li>Abra «Escribir», toque «Agregar un registro» y elija qué debe abrir: enlace (URL), Wi-Fi, contacto, texto…</li>
+                <li>Toque «Escribir» y acerque el celular a la pieza hasta que la app lo confirme.</li>
+            </ol>
+            <p class="ff-ojo">No use la opción «Bloquear»: es permanente y la pieza ya no se podría volver a cambiar.</p>
+            <p>¿Prefiere que lo hagamos nosotros? <a class="ff-enlace" href="{wa_cambiar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cambiar">Escríbanos por WhatsApp</a> y lo cambiamos sin costo.</p>""")
     imagen = f"{BASE_URL}assets/logo-192.png"
     return f"""<!DOCTYPE html>
 <html lang="es" data-sin-pixel>
@@ -1200,61 +1309,37 @@ def pagina_felices_fiestas() -> str:
     <link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../fonts.css?v=1">
-    <link rel="stylesheet" href="../fiestas.css?v=2">
+    <link rel="stylesheet" href="../fiestas.css?v=3">
 </head>
 <body class="ff-cuerpo">
     <div class="ff-nieve" aria-hidden="true">{nieve_fiestas()}</div>
     <main class="ff">
         <article class="ff-tarjeta">
-            <img class="ff-logo" src="../assets/logo-192.png" width="64" height="64" alt="S3D">
+            {guirnalda_fiestas()}
             <p class="ff-sello">✦ Experiencia NFC · S3D</p>
-            <h1>¡Felices Fiestas<span id="ff-para" hidden>, <span id="ff-para-nombre"></span></span>!</h1>
-            <p class="ff-intro">Gracias por su confianza y paciencia. Les deseamos un cierre de año lleno de éxitos y un excelente 2027 para todo su equipo.</p>
-            <p class="ff-tap">{icono_fiestas("nfc", "ff-ondas")}<span>Llegó aquí con solo acercar su celular a la pieza: eso es <strong>NFC</strong>.</span></p>
-
-            <div class="ff-divisor"></div>
-
-            <section class="ff-nfc" aria-labelledby="ff-nfc-titulo">
-                <h2 id="ff-nfc-titulo" class="ff-nfc-titulo">⚡ Esta pieza es interactiva y reutilizable</h2>
-                <p>El chip NFC integrado en este obsequio es <strong>100% modificable</strong>. Cuando termine la campaña navideña, pueden cambiar lo que abre, sin costo, para darle un uso funcional en su oficina. Toque un ejemplo:</p>
-                <div class="ff-usos" role="tablist" aria-label="Ejemplos de uso del chip NFC">
-                    {"".join(pestanas)}
+            <div class="ff-portada">
+                {arbol_fiestas()}
+                <div class="ff-saludo">
+                    <h1>¡Felices Fiestas<span id="ff-para" hidden>, <span id="ff-para-nombre"></span></span>!</h1>
+                    <p class="ff-intro">Gracias por su confianza y paciencia. Les deseamos un cierre de año lleno de éxitos y un excelente 2027 para todo su equipo.</p>
                 </div>
-{chr(10).join(paneles)}
-            </section>
-
-            <div class="ff-acciones">
-                <a class="ff-btn" href="{wa_cotizar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cotizar">{icono_fiestas("chat")}Personalizar este NFC o cotizar para mi oficina</a>
-                <a class="ff-btn ff-btn-borde" href="s3d.vcf" data-ff-contacto>{icono_fiestas("guardar")}Guardar el contacto de S3D</a>
             </div>
-
-            <section class="ff-bloque" aria-labelledby="ff-personal-titulo">
-                <h2 id="ff-personal-titulo">✦ Su propio saludo NFC</h2>
-                <p>Este mismo detalle puede llevar el nombre de su empresa para regalar a sus clientes, colaboradores o proveedores. Pruébelo:</p>
-                <label for="ff-nombre">Nombre para el saludo</label>
-                <input id="ff-nombre" type="text" maxlength="40" autocomplete="organization" placeholder="Ej.: equipo de Ferretería López">
-                <p class="ff-muestra" aria-live="polite">¡Felices Fiestas, <span id="ff-muestra-nombre">equipo de Ferretería López</span>!</p>
-                <a class="ff-btn ff-btn-borde" id="ff-pedir-personal" href="{wa_personal}" target="_blank" rel="noopener noreferrer" data-ff-boton="personalizado">Quiero mi saludo personalizado</a>
-            </section>
-
-            <details class="ff-bloque ff-cambiar">
-                <summary>¿Cómo cambio lo que abre esta pieza?</summary>
-                <ol>
-                    <li>Instale gratis la app <strong>NFC Tools</strong> (Android, o iPhone 7 en adelante). En Android, active el NFC en Ajustes.</li>
-                    <li>Abra «Escribir», toque «Agregar un registro» y elija qué debe abrir: enlace (URL), Wi-Fi, contacto, texto…</li>
-                    <li>Toque «Escribir» y acerque el celular a la pieza hasta que la app lo confirme.</li>
-                </ol>
-                <p class="ff-ojo">No use la opción «Bloquear»: es permanente y la pieza ya no se podría volver a cambiar.</p>
-                <p>¿Prefiere que lo hagamos nosotros? <a class="ff-enlace" href="{wa_cambiar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cambiar">Escríbanos por WhatsApp</a> y lo cambiamos sin costo.</p>
-            </details>
-
-            <footer class="ff-pie">
-                <p>Diseñado y fabricado por <strong>S3D · Soluciones 3D</strong> · Lima, Perú</p>
-                <p><a href="../">Ver el catálogo</a> · <a href="../privacidad/">Privacidad</a></p>
-            </footer>
+            <p class="ff-tap">{icono_fiestas("nfc", "ff-ondas")}<span>Llegó aquí con solo acercar su celular a la pieza: eso es <strong>NFC</strong>, y se puede reutilizar.</span></p>
+            <div class="ff-opciones">
+                <button type="button" class="ff-opcion" data-hoja="ff-hoja-usos">{icono_fiestas("wifi")}<span>Usos del chip</span></button>
+                <button type="button" class="ff-opcion" data-hoja="ff-hoja-saludo">{icono_fiestas("regalo")}<span>Su propio saludo</span></button>
+                <button type="button" class="ff-opcion" data-hoja="ff-hoja-cambiar">{icono_fiestas("cambiar")}<span>Cambiar el chip</span></button>
+                <a class="ff-opcion" href="s3d.vcf" data-ff-contacto>{icono_fiestas("guardar")}<span>Guardar contacto</span></a>
+            </div>
+            <a class="ff-btn" href="{wa_cotizar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cotizar">{icono_fiestas("chat")}Personalizar o cotizar para mi oficina</a>
+            <footer class="ff-pie">Diseñado y fabricado por <strong>S3D · Soluciones 3D</strong> · <a href="../">Catálogo</a> · <a href="../privacidad/">Privacidad</a></footer>
         </article>
     </main>
-    <script src="../fiestas.js?v=1" defer></script>
+
+{hoja_usos}
+{hoja_saludo}
+{hoja_cambiar}
+    <script src="../fiestas.js?v=2" defer></script>
     <script src="../analytics.js?v=8" defer></script>
 </body>
 </html>

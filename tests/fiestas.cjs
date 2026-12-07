@@ -36,6 +36,8 @@ module.exports = {
     },
     async 'los ejemplos de uso cambian con clic y con las flechas, y se cuentan'({ browser }) {
         const p = await abrir(browser, 'felices-fiestas/');
+        await p.click('[data-hoja="ff-hoja-usos"]');
+        assert.equal(await p.locator('#ff-hoja-usos').evaluate(d => d.open), true);
         const visibles = () => p.locator('.ff-uso:not([hidden])').evaluateAll(ps => ps.map(x => x.id));
         assert.deepEqual(await visibles(), ['ff-uso-wifi']);
         await p.click('#ff-tab-resenas');
@@ -49,6 +51,7 @@ module.exports = {
         assert.deepEqual(await visibles(), ['ff-uso-resenas']);
         await p.waitForFunction(() => window.umami);
         assert.ok(p.eventos.some(e => e.nombre === 'fiestas_demo' && e.datos.uso === 'resenas'), 'falta el evento fiestas_demo');
+        assert.ok(p.eventos.some(e => e.nombre === 'fiestas_ventana' && e.datos.ventana === 'usos'), 'falta el evento fiestas_ventana');
         await p.contexto.close();
     },
     async 'WhatsApp usa el número de config.json y el saludo propio lleva el nombre escrito'({ browser }) {
@@ -61,6 +64,7 @@ module.exports = {
         for (const url of enlaces) {
             assert.equal(new URL(url).searchParams.get('phone'), whatsapp);
         }
+        await p.click('[data-hoja="ff-hoja-saludo"]');
         await p.fill('#ff-nombre', 'Clínica <b>San Juan</b>');
         assert.equal(await p.locator('#ff-muestra-nombre').textContent(), 'Clínica bSan Juanb');
         const texto = new URL(await p.getAttribute('#ff-pedir-personal', 'href')).searchParams.get('text');
@@ -68,6 +72,7 @@ module.exports = {
         assert.ok(texto.endsWith('Sería con el nombre: «Clínica bSan Juanb».'), texto);
         await p.fill('#ff-nombre', '');
         assert.equal(await p.locator('#ff-muestra-nombre').textContent(), 'equipo de Ferretería López');
+        await p.click('#ff-hoja-saludo [data-cerrar]');
         const [nueva] = await Promise.all([p.contexto.waitForEvent('page'), p.click('[data-ff-boton="cotizar"]')]);
         await nueva.close();
         await p.waitForFunction(() => window.umami);
@@ -88,13 +93,38 @@ module.exports = {
         assert.ok(foto, 'falta la foto');
         assert.ok(Buffer.from(foto[1], 'base64').equals(fs.readFileSync(path.join(RAIZ, 'assets/logo-192.png'))), 'la foto no es el logo');
     },
-    async 'en el celular no hay desplazamiento lateral y el cambio de chip se despliega'({ browser }) {
-        const p = await abrir(browser, 'felices-fiestas/?para=' + encodeURIComponent('equipo de Distribuidora Internacional'), { vp: { width: 360, height: 740 } });
-        await p.click('.ff-cambiar summary');
-        assert.equal(await p.locator('.ff-cambiar ol').isVisible(), true);
-        await p.click('#ff-tab-contacto');
-        assert.equal(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), 0);
+    async 'todo entra en una pantalla de celular, sin desplazarse, también con un nombre largo'({ browser }) {
+        for (const [ancho, alto, ruta] of [[390, 844, ''], [360, 740, '?para=' + encodeURIComponent('equipo de Distribuidora Internacional')]]) {
+            const p = await abrir(browser, 'felices-fiestas/' + ruta, { vp: { width: ancho, height: alto } });
+            const sobra = await p.evaluate(() => [document.documentElement.scrollHeight - innerHeight, document.documentElement.scrollWidth - innerWidth]);
+            assert.deepEqual(sobra, [0, 0], `${ancho}×${alto}${ruta}: sobra ${sobra}`);
+            for (const selector of ['h1', '.ff-arbol', '.ff-opciones', '[data-ff-boton="cotizar"]', '.ff-pie']) {
+                const caja = await p.locator(selector).boundingBox();
+                assert.ok(caja && caja.y >= 0 && caja.y + caja.height <= alto, `${selector} no se ve completo en ${ancho}×${alto}`);
+            }
+            assert.deepEqual(p.errores, []);
+            await p.contexto.close();
+        }
+    },
+    async 'las ventanas se abren y se cierran con la ✕, con Esc y tocando fuera'({ browser }) {
+        const p = await abrir(browser, 'felices-fiestas/', { vp: { width: 390, height: 844 } });
+        const abierta = id => p.locator(`#${id}`).evaluate(d => d.open);
+        await p.click('[data-hoja="ff-hoja-cambiar"]');
+        assert.equal(await p.locator('#ff-hoja-cambiar ol').isVisible(), true);
+        await p.click('#ff-hoja-cambiar [data-cerrar]');
+        assert.equal(await abierta('ff-hoja-cambiar'), false);
+        await p.click('[data-hoja="ff-hoja-usos"]');
+        await p.keyboard.press('Escape');
+        assert.equal(await abierta('ff-hoja-usos'), false);
+        await p.click('[data-hoja="ff-hoja-saludo"]');
+        await p.mouse.click(195, 40);   // el fondo oscuro, arriba de la ventana
+        assert.equal(await abierta('ff-hoja-saludo'), false);
+        // Tocar dentro de la ventana no la cierra.
+        await p.click('[data-hoja="ff-hoja-usos"]');
+        await p.click('#ff-hoja-usos h2');
+        assert.equal(await abierta('ff-hoja-usos'), true);
         assert.deepEqual(p.errores, []);
+        assert.deepEqual(p.violaciones, []);
         await p.contexto.close();
     }
 };

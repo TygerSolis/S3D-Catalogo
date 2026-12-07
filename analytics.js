@@ -32,7 +32,8 @@
  *   ficha_vista      { producto }   clic en «Vistos recientemente» dentro de una ficha
  *   ficha_regalos    { producto }   se abre una ficha desde la guía de regalos
  *   guia_regalos     { producto }   se abre la guía de regalos desde el catálogo
- *   fiestas_demo     { uso }        saludo NFC /felices-fiestas/: se elige un ejemplo de uso (wifi, whatsapp...)
+ *   fiestas_ventana  { ventana }    saludo NFC /felices-fiestas/: se abre una ventana (usos, saludo, cambiar)
+ *   fiestas_demo     { uso }        saludo NFC: se elige un ejemplo de uso (wifi, whatsapp...)
  *   fiestas_whatsapp { boton }      saludo NFC: clic en un botón de WhatsApp (cotizar, personalizado, cambiar)
  *   fiestas_contacto (sin datos)    saludo NFC: se descarga el contacto de S3D (s3d.vcf)
  * Además Umami registra cada página vista; las páginas de producto aparecen por su URL.
