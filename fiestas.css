@@ -131,8 +131,8 @@ html { background: var(--ff-fondo); }
     font-weight: 700;
     gap: 9px;
     line-height: 1.25;
-    min-height: 52px;
-    padding: 10px 12px;
+    min-height: 48px;
+    padding: 8px 12px;
     text-align: left;
     text-decoration: none;
     transition: background .2s ease, border-color .2s ease;
@@ -140,6 +140,31 @@ html { background: var(--ff-fondo); }
 .ff-cuerpo .ff-opcion { color: var(--ff-texto); }
 .ff-opcion:hover { background: rgba(212, 175, 55, .1); border-color: var(--ff-borde); }
 .ff-opcion .ff-icono { color: var(--ff-oro-suave); flex: none; }
+.ff-opcion-ancha { grid-column: 1 / -1; }
+.ff-opcion-texto { display: grid; flex: 1; gap: 1px; }
+.ff-opcion small { color: var(--ff-suave); font-size: 11.5px; font-weight: 600; }
+.ff-miniaturas { display: flex; flex: none; }
+.ff-miniaturas img { background: #fff; border: 2px solid var(--ff-tarjeta); border-radius: 50%; height: 34px; margin-left: -10px; object-fit: cover; width: 34px; }
+.ff-miniaturas img:first-child { margin-left: 0; }
+
+/* Ventana «Nuestros productos»: fila que se desliza con el dedo */
+.ff-productos {
+    display: grid;
+    gap: 10px;
+    grid-auto-columns: minmax(118px, 40%);
+    grid-auto-flow: column;
+    margin: 0 -18px 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 0 18px 6px;
+    scroll-padding-inline: 18px;
+    scroll-snap-type: x mandatory;
+}
+.ff-producto { color: var(--ff-texto); display: grid; gap: 4px; align-content: start; scroll-snap-align: start; text-decoration: none; }
+.ff-cuerpo .ff-producto { color: var(--ff-texto); }
+.ff-producto img { aspect-ratio: 1; background: #fff; border-radius: 12px; height: auto; object-fit: cover; width: 100%; }
+.ff-hoja .ff-producto strong { -webkit-box-orient: vertical; -webkit-line-clamp: 2; display: -webkit-box; font-size: 12px; line-height: 1.3; overflow: hidden; }
+.ff-producto span { color: var(--ff-oro-suave); font-size: 12.5px; font-weight: 700; }
 
 /* Botones */
 .ff-btn {

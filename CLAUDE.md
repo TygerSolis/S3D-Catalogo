@@ -161,11 +161,12 @@ La CI (`pruebas.yml`) falla si los archivos generados o `tailwind.css` no están
   noindex, fuera del sitemap y sin enlaces desde el sitio; `<html data-sin-pixel>` hace que `analytics.js` no muestre el aviso de
   cookies ni cargue el píxel (Umami sí cuenta visitas = escaneos). `?para=<nombre>` personaliza el título (limpio, máx. 40,
   textContent). Todo entra en UNA pantalla de celular (pedido del dueño): guirnalda con esferas (`guirnalda_fiestas`), árbol con
-  luces y regalos (`arbol_fiestas`; arriba del saludo en pantallas altas), nieve con copos ❄, saludo, cuatro opciones y el botón de
-  WhatsApp; «Usos del chip» (pestañas `USOS_NFC`), «Su propio saludo» (vista previa y WhatsApp con el nombre) y «Cambiar el chip»
+  luces y regalos (`arbol_fiestas`; arriba del saludo en pantallas altas), nieve con copos ❄, saludo, «Nuestros productos» (ventana
+  con la colección de temporada, `productos_fiestas`; sin temporada, lo más nuevo; fichas y catálogo con
+  `utm_source=nfc&utm_campaign=felices-fiestas`), cuatro opciones y el botón de WhatsApp; «Usos del chip» (pestañas `USOS_NFC`), «Su propio saludo» (vista previa y WhatsApp con el nombre) y «Cambiar el chip»
   (NFC Tools, sin «Bloquear», o S3D sin costo) se abren en ventanas `<dialog>` (✕, Esc o tocar fuera); «Agéndanos» (pedido del dueño) baja
   `felices-fiestas/s3d.vcf` (`vcard_s3d`, número y web de `config.json`, logo incrustado). Eventos `fiestas_ventana`,
-  `fiestas_demo`, `fiestas_whatsapp`, `fiestas_contacto`; los clics a
+  `fiestas_producto`, `fiestas_catalogo`, `fiestas_demo`, `fiestas_whatsapp`, `fiestas_contacto`; los clics a
   WhatsApp cuentan como zona `felices-fiestas`. Diseño base del dueño (oscuro con dorado). Pruebas en `tests/fiestas.cjs`.
 - **Formas de pago** (`scripts/chrome/pagos.html` y el pie en `footer.html`): Yape y Plin con su logo oficial en
   `assets/pagos/` (96 px WebP; Yape = ícono de su app en el App Store, publicado por el BCP; Plin = ícono de plin.pe),

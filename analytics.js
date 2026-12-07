@@ -36,6 +36,8 @@
  *   fiestas_demo     { uso }        saludo NFC: se elige un ejemplo de uso (wifi, whatsapp...)
  *   fiestas_whatsapp { boton }      saludo NFC: clic en un botón de WhatsApp (cotizar, personalizado, cambiar)
  *   fiestas_contacto (sin datos)    saludo NFC: se descarga el contacto de S3D (s3d.vcf)
+ *   fiestas_producto { producto }   saludo NFC: se abre la ficha de un producto desde «Nuestros productos»
+ *   fiestas_catalogo (sin datos)    saludo NFC: «Ver todo el catálogo»
  * Además Umami registra cada página vista; las páginas de producto aparecen por su URL.
  *
  * Para excluir tus propios dispositivos: abre el sitio una vez con ?sin-analitica

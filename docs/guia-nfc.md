@@ -1,7 +1,8 @@
 # Saludo navideño con NFC (`/felices-fiestas/`)
 
 Página de demostración para los clientes que reciben una pieza con chip NFC: al acercar el celular se abre un saludo
-navideño (guirnalda, árbol con luces, regalos y nieve) que entra en una sola pantalla. Cuatro botones abren ventanas:
+navideño (guirnalda, árbol con luces, regalos y nieve) que entra en una sola pantalla. «Nuestros productos» abre la
+colección navideña con fotos y precios (cada una lleva a su ficha) y «Ver todo el catálogo». Otros botones abren ventanas:
 ejemplos de uso (Wi-Fi, WhatsApp, web, contacto, LinkedIn, reseñas), un saludo con el nombre de su empresa y cómo cambiar
 lo que abre la pieza; el cuarto guarda el contacto de S3D en el celular.
 No aparece en Google ni tiene enlaces desde el catálogo, y no muestra el aviso de cookies.
@@ -46,7 +47,8 @@ Chip recomendado: NTAG213 (alcanza para la dirección, incluso con un nombre lar
 
 En Umami, las visitas a `/felices-fiestas/` son los escaneos (y quien abra el enlace por otro medio). Eventos:
 `fiestas_demo` (qué ejemplo de uso tocaron), `fiestas_whatsapp` (botón: cotizar, personalizado o cambiar) y
-`fiestas_contacto` (guardaron el contacto de S3D).
+`fiestas_contacto` (guardaron el contacto de S3D), `fiestas_producto` (qué producto abrieron) y `fiestas_catalogo`.
+En el catálogo, las visitas que llegan desde el saludo traen `utm_source=nfc`.
 
 Para cambiar textos, ejemplos o el año, pídemelo: la página la genera `scripts/build_product_pages.py`
 (`pagina_felices_fiestas`).

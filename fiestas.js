@@ -5,8 +5,8 @@
  *  - Todo entra en una pantalla: las opciones abren ventanas (<dialog>) que se cierran con ✕, Esc o tocando fuera.
  *  - Ejemplos de uso en pestañas accesibles (clic, flechas, Inicio y Fin): qué pasaría al acercar el celular.
  *  - «Su propio saludo»: vista previa con el nombre que escribe el visitante; el WhatsApp lleva ese nombre.
- *  - Analítica: fiestas_ventana { ventana }, fiestas_demo { uso }, fiestas_whatsapp { boton }, fiestas_contacto
- *    (analytics.js; sin píxel aquí).
+ *  - Analítica: fiestas_ventana { ventana }, fiestas_demo { uso }, fiestas_whatsapp { boton }, fiestas_contacto,
+ *    fiestas_catalogo (y fiestas_producto { producto } por data-evento, en analytics.js); sin píxel aquí.
  */
 (function () {
     const MAX = 40;
@@ -93,5 +93,6 @@
         const boton = evento.target.closest('[data-ff-boton]');
         if (boton) track('fiestas_whatsapp', { boton: boton.dataset.ffBoton });
         if (evento.target.closest('[data-ff-contacto]')) track('fiestas_contacto');
+        if (evento.target.closest('[data-ff-catalogo]')) track('fiestas_catalogo');
     });
 })();

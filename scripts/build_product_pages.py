@@ -1139,7 +1139,18 @@ ICONOS_FIESTAS = {
     "regalo": '<rect x="3.5" y="9" width="17" height="11" rx="1.5"/><path d="M2.5 9h19M12 9v11M12 9c-1.5-3.5-6-4.5-6-1.5 0 1.5 3 1.5 6 1.5zM12 9c1.5-3.5 6-4.5 6-1.5 0 1.5-3 1.5-6 1.5z"/>',
     "cambiar": '<path d="M19.5 9A8 8 0 0 0 5.2 7.2M4.5 15a8 8 0 0 0 14.3 1.8M5 3.5v4h4M19 20.5v-4h-4"/>',
     "cerrar": '<path d="M6 6l12 12M18 6 6 18"/>',
+    "bolsa": '<path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 10V6.5a3 3 0 0 1 6 0V10"/>',
 }
+UTM_FIESTAS = "utm_source=nfc&utm_campaign=felices-fiestas"   # visitas al catálogo que llegan desde el saludo NFC
+
+
+def productos_fiestas(todos: list[dict]) -> tuple[str, list[dict]]:
+    """Ventana «Nuestros productos» del saludo NFC: la colección de temporada (o, sin temporada, lo más nuevo)."""
+    lista = [p for p in activos(todos) if p.get("disponibilidad") != "Agotado"]
+    temporada = sorted((p for p in lista if es_de_temporada(p)), key=lambda p: p["orden"])
+    if temporada:
+        return TEMPORADA["titulo"], temporada[:12]
+    return "Lo más nuevo", sorted(lista, key=lambda p: p.get("fechaAlta", ""), reverse=True)[:8]
 
 COLORES_LUCES = ["#ef4444", "#facc15", "#22c55e", "#60a5fa"]
 
@@ -1237,7 +1248,7 @@ def arbol_fiestas() -> str:
                 </svg>"""
 
 
-def pagina_felices_fiestas() -> str:
+def pagina_felices_fiestas(todos: list[dict]) -> str:
     """Saludo navideño con NFC: todo en una pantalla (saludo, decoración y cuatro opciones que abren ventanas)."""
     def wa(texto: str) -> str:
         return esc(f"https://api.whatsapp.com/send?phone={WHATSAPP}&text={quote(texto, safe='')}")
@@ -1289,6 +1300,21 @@ def pagina_felices_fiestas() -> str:
             </ol>
             <p class="ff-ojo">No use la opción «Bloquear»: es permanente y la pieza ya no se podría volver a cambiar.</p>
             <p>¿Prefiere que lo hagamos nosotros? <a class="ff-enlace" href="{wa_cambiar}" target="_blank" rel="noopener noreferrer" data-ff-boton="cambiar">Escríbanos por WhatsApp</a> y lo cambiamos sin costo.</p>""")
+    coleccion, destacados = productos_fiestas(todos)
+    # Fotos en webp del nivel pequeño (sin recomprimir): en estas fotos pesa menos que el avif.
+    foto = lambda q: esc(url_ruta(miniatura(imagen_principal(q)), "../"))
+    tarjetas = "\n".join(
+        f"""                <a class="ff-producto" href="../producto/{esc(q['slug'])}/?{esc(UTM_FIESTAS)}" data-evento="fiestas_producto" data-producto="{esc(q['nombre'])}">
+                    <img src="{foto(q)}" alt="" width="160" height="160" loading="lazy" decoding="async">
+                    <strong>{esc(q['nombre'])}</strong>
+                    <span>{esc(precio_txt(q))}</span>
+                </a>""" for q in destacados)
+    hoja_productos = hoja("productos", f"✦ {esc(coleccion)}", f"""            <p>Diseñados e impresos en 3D en nuestro taller de Lima. Toque uno para ver sus fotos, colores y precio.</p>
+            <div class="ff-productos">
+{tarjetas}
+            </div>
+            <a class="ff-btn" href="../?{esc(UTM_FIESTAS)}" data-ff-catalogo>{icono_fiestas("bolsa")}Ver todo el catálogo</a>""")
+    miniaturas = "".join(f'<img src="{foto(q)}" alt="" width="34" height="34" decoding="async" fetchpriority="low">' for q in destacados[:3])
     imagen = f"{BASE_URL}assets/logo-192.png"
     return f"""<!DOCTYPE html>
 <html lang="es" data-sin-pixel>
@@ -1309,7 +1335,7 @@ def pagina_felices_fiestas() -> str:
     <link rel="preload" href="../assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="../assets/fonts/spacegrotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="../fonts.css?v=1">
-    <link rel="stylesheet" href="../fiestas.css?v=3">
+    <link rel="stylesheet" href="../fiestas.css?v=4">
 </head>
 <body class="ff-cuerpo">
     <div class="ff-nieve" aria-hidden="true">{nieve_fiestas()}</div>
@@ -1326,6 +1352,7 @@ def pagina_felices_fiestas() -> str:
             </div>
             <p class="ff-tap">{icono_fiestas("nfc", "ff-ondas")}<span>Llegó aquí con solo acercar su celular a la pieza: eso es <strong>NFC</strong>, y se puede reutilizar.</span></p>
             <div class="ff-opciones">
+                <button type="button" class="ff-opcion ff-opcion-ancha" data-hoja="ff-hoja-productos">{icono_fiestas("bolsa")}<span class="ff-opcion-texto">Nuestros productos<small>{esc(coleccion)}</small></span><span class="ff-miniaturas" aria-hidden="true">{miniaturas}</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-usos">{icono_fiestas("wifi")}<span>Usos del chip</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-saludo">{icono_fiestas("regalo")}<span>Su propio saludo</span></button>
                 <button type="button" class="ff-opcion" data-hoja="ff-hoja-cambiar">{icono_fiestas("cambiar")}<span>Cambiar el chip</span></button>
@@ -1336,10 +1363,11 @@ def pagina_felices_fiestas() -> str:
         </article>
     </main>
 
+{hoja_productos}
 {hoja_usos}
 {hoja_saludo}
 {hoja_cambiar}
-    <script src="../fiestas.js?v=2" defer></script>
+    <script src="../fiestas.js?v=3" defer></script>
     <script src="../analytics.js?v=8" defer></script>
 </body>
 </html>
@@ -1446,7 +1474,7 @@ def main() -> None:
         (ROOT / "llavero").mkdir(exist_ok=True)
         (ROOT / "llavero" / "index.html").write_text(pagina_llavero(productos), encoding="utf-8")
     (ROOT / "felices-fiestas").mkdir(exist_ok=True)
-    (ROOT / "felices-fiestas" / "index.html").write_text(pagina_felices_fiestas(), encoding="utf-8")
+    (ROOT / "felices-fiestas" / "index.html").write_text(pagina_felices_fiestas(productos), encoding="utf-8")
     (ROOT / "felices-fiestas" / "s3d.vcf").write_bytes(vcard_s3d().encode("utf-8"))
     (ROOT / "404.html").write_text(pagina_404(productos), encoding="utf-8")
     if RESENAS:

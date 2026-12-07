@@ -80,6 +80,27 @@ module.exports = {
         assert.ok(p.eventos.some(e => e.nombre === 'clic_whatsapp' && e.datos.zona === 'felices-fiestas'));
         await p.contexto.close();
     },
+    async '«Nuestros productos» muestra la colección navideña y lleva a las fichas y al catálogo'({ browser }) {
+        const { temporada } = leerJson('config.json');
+        const esperados = leerJson('productos.json')
+            .filter(q => q.activo !== false && q.disponibilidad !== 'Agotado' && q.categoria === temporada.categoria)
+            .sort((a, b) => a.orden - b.orden).slice(0, 12);
+        assert.ok(esperados.length > 0, 'no hay productos de temporada para probar');
+        const p = await abrir(browser, 'felices-fiestas/', {
+            preparar: async pagina => pagina.route(/\/producto\/|\?utm_source=nfc/, r => r.fulfill({ contentType: 'text/html', body: 'destino' }))
+        });
+        assert.equal(await p.locator('.ff-miniaturas img').count(), Math.min(3, esperados.length));
+        assert.ok((await p.locator('.ff-opcion-ancha').innerText()).includes(temporada.titulo));
+        await p.click('[data-hoja="ff-hoja-productos"]');
+        assert.equal(await p.locator('#ff-hoja-productos h2').innerText(), `✦ ${temporada.titulo}`);
+        const tarjetas = await p.locator('.ff-producto').evaluateAll(as => as.map(a => [a.getAttribute('href'), a.querySelector('strong').textContent]));
+        assert.deepEqual(tarjetas, esperados.map(q => [`../producto/${q.slug}/?utm_source=nfc&utm_campaign=felices-fiestas`, q.nombre]));
+        assert.equal(await p.getAttribute('[data-ff-catalogo]', 'href'), '../?utm_source=nfc&utm_campaign=felices-fiestas');
+        await p.click('[data-ff-catalogo]');
+        await p.waitForFunction(() => document.body && document.body.textContent === 'destino');
+        assert.ok(p.url().endsWith('/?utm_source=nfc&utm_campaign=felices-fiestas'), p.url());
+        await p.contexto.close();
+    },
     'el contacto de S3D (s3d.vcf) es una vCard válida con los datos de config.json'() {
         const { whatsapp, urlBase } = leerJson('config.json');
         const vcf = leer('felices-fiestas/s3d.vcf');
